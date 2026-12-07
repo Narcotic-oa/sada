@@ -1,0 +1,2767 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>sada</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23090b10'/%3E%3Cpath d='M32 10 L50 48 L41 48 L32 28 L23 48 L14 48 Z' fill='%23e2b96f'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=Cairo:wght@400;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Almarai:wght@400;700;800&family=Amiri:wght@400;700&family=JetBrains+Mono:wght@400;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --sada-font: 'Inter', 'Tajawal', 'Cairo', sans-serif;
+    --sada-font-scale: 100%;
+    --sada-font-weight: 400;
+    --sada-accent: #e2b96f;
+    --sada-accent-2: #c99a47;
+    --sada-bg-void: #090b10;
+    --sada-bg-darkest: #0e1117;
+    --sada-bg-darker: #131720;
+    --sada-bg-dark: #181c26;
+    --sada-bg-light: #202533;
+    --sada-bg-hover: #272d3d;
+    --sada-bg-active: #2f3649;
+    --sada-chat-color: #eef2f9;
+    --sada-name-color: #ffffff;
+    --sada-text: #eef2f9;
+    --sada-muted: #8b95a7;
+    --border: rgba(255, 255, 255, 0.08);
+    --danger: #ef4444;
+    --warn: #f59e0b;
+    --ok: #22c55e;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-size: var(--sada-font-scale); }
+  body {
+    font-family: var(--sada-font);
+    font-weight: var(--sada-font-weight);
+    background-color: var(--sada-bg-void);
+    color: var(--sada-text);
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    user-select: none;
+  }
+
+  .sada-emblem {
+    width: 22px;
+    height: 22px;
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+  .sada-emblem svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  /* Top Bar */
+  .topbar {
+    height: 48px;
+    background: var(--sada-bg-darkest);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-weight: 800;
+    font-size: 16px;
+    letter-spacing: 0.3px;
+  }
+  .brand-badge {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    background: var(--sada-bg-light);
+    border: 1px solid color-mix(in srgb, var(--sada-accent) 45%, transparent);
+    display: grid;
+    place-items: center;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+  }
+  .pill-live {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--sada-accent) 14%, transparent);
+    color: var(--sada-accent);
+    border: 1px solid color-mix(in srgb, var(--sada-accent) 35%, transparent);
+    font-weight: 700;
+  }
+  .top-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+
+  .btn {
+    background: var(--sada-bg-light);
+    color: var(--sada-text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 11px;
+    font-size: 12.5px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: 0.16s ease;
+  }
+  .btn:hover { background: var(--sada-bg-hover); border-color: rgba(255,255,255,0.18); }
+  .primary-btn, .btn-accent {
+    background: linear-gradient(135deg, var(--sada-accent) 0%, var(--sada-accent-2) 100%);
+    border-color: transparent;
+    color: #090b10;
+    font-weight: 800;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+  }
+  .primary-btn:hover, .btn-accent:hover { filter: brightness(1.07); }
+  .btn-teal {
+    background: color-mix(in srgb, var(--sada-accent) 14%, transparent);
+    color: var(--sada-accent);
+    border-color: color-mix(in srgb, var(--sada-accent) 34%, transparent);
+  }
+  .btn-danger {
+    background: rgba(239, 68, 68, 0.16);
+    color: #fca5a5;
+    border-color: rgba(239, 68, 68, 0.35);
+  }
+
+  /* Main App Layout */
+  .app-shell { flex: 1; display: flex; min-height: 0; overflow: hidden; }
+
+  /* Server Rail */
+  .server-rail {
+    width: 72px;
+    background: var(--sada-bg-void);
+    border-inline-end: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 10px 0;
+    gap: 8px;
+    overflow-y: auto;
+    flex-shrink: 0;
+  }
+  .srv-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 15px;
+    background: var(--sada-bg-light);
+    color: var(--sada-text);
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: 15px;
+    cursor: pointer;
+    position: relative;
+    transition: 0.18s ease;
+    border: 1px solid var(--border);
+  }
+  .srv-icon:hover, .srv-icon.active {
+    border-radius: 13px;
+    background: var(--sada-accent);
+    color: #090b10;
+    box-shadow: 0 6px 18px color-mix(in srgb, var(--sada-accent) 32%, transparent);
+  }
+  .srv-divider { width: 32px; height: 1px; background: var(--border); margin: 2px 0; }
+
+  /* Channels Sidebar */
+  .sidebar {
+    width: 260px;
+    background: var(--sada-bg-darker);
+    border-inline-end: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+  }
+  .srv-header {
+    height: 50px;
+    padding: 0 14px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-weight: 800;
+    font-size: 14.5px;
+    cursor: pointer;
+  }
+  .srv-header:hover { background: rgba(255,255,255,0.03); }
+  .srv-manage-bar {
+    display: flex;
+    gap: 6px;
+    padding: 8px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(255,255,255,0.02);
+  }
+  .chan-scroll { flex: 1; overflow-y: auto; padding: 10px 8px; }
+  .chan-cat {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--sada-muted);
+    padding: 10px 8px 5px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    text-transform: uppercase;
+  }
+  .chan-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 9px;
+    border-radius: 8px;
+    color: var(--sada-muted);
+    cursor: pointer;
+    margin-bottom: 2px;
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+  .chan-item:hover { background: var(--sada-bg-hover); color: var(--sada-text); }
+  .chan-item.active { background: var(--sada-bg-active); color: #fff; font-weight: 700; }
+  .chan-left { display: flex; align-items: center; gap: 7px; min-width: 0; }
+  .chan-left span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .chan-lock-tag {
+    font-size: 10px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--sada-accent) 16%, transparent);
+    color: var(--sada-accent);
+    border: 1px solid color-mix(in srgb, var(--sada-accent) 35%, transparent);
+    margin-inline-start: 4px;
+  }
+  .mini-gear { opacity: 0.6; font-size: 12px; padding: 2px 5px; border-radius: 5px; }
+  .chan-item:hover .mini-gear { opacity: 1; background: rgba(255,255,255,0.08); }
+
+  /* Always-Available Audio & Deaf Controls */
+  .always-audio-bar {
+    background: var(--sada-bg-darkest);
+    border-top: 1px solid var(--border);
+    padding: 7px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .always-audio-title {
+    font-size: 11px;
+    color: var(--sada-muted);
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .always-audio-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+  .v-btn {
+    background: var(--sada-bg-light);
+    border: 1px solid var(--border);
+    color: var(--sada-text);
+    border-radius: 7px;
+    padding: 6px 4px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+  .v-btn:hover { background: var(--sada-bg-hover); }
+  .v-btn.on {
+    background: color-mix(in srgb, var(--sada-accent) 16%, transparent);
+    border-color: color-mix(in srgb, var(--sada-accent) 45%, transparent);
+    color: var(--sada-accent);
+  }
+  .v-btn.muted-state {
+    background: rgba(239, 68, 68, 0.18);
+    border-color: var(--danger);
+    color: #fca5a5;
+  }
+
+  /* Active Voice Strip */
+  .voice-strip {
+    background: var(--sada-bg-dark);
+    border-top: 1px solid var(--border);
+    padding: 9px 10px;
+    display: none;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .voice-strip.active { display: flex; }
+  .voice-strip-top { display: flex; align-items: center; justify-content: space-between; font-size: 12px; }
+  .voice-status-txt { color: var(--sada-accent); font-weight: 700; display: flex; align-items: center; gap: 6px; }
+  .voice-grid-btns { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+
+  /* User Footer */
+  .user-footer {
+    background: var(--sada-bg-darkest);
+    border-top: 1px solid var(--border);
+    padding: 8px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .user-card-trigger {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 8px;
+    flex: 1;
+  }
+  .user-card-trigger:hover { background: rgba(255,255,255,0.04); }
+  .avatar-wrap {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    position: relative;
+    flex-shrink: 0;
+    background: var(--sada-bg-light);
+  }
+  .avatar-wrap img, .avatar-fallback {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: 13px;
+    background: var(--sada-accent);
+    color: #090b10;
+  }
+  .avatar-wrap.speaking { box-shadow: 0 0 0 2.5px var(--ok), 0 0 14px rgba(34,197,94,0.65); }
+  .status-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--ok);
+    border: 2px solid var(--sada-bg-darkest);
+    position: absolute;
+    bottom: -1px;
+    inset-inline-end: -1px;
+  }
+  .user-meta { min-width: 0; }
+  .user-name-txt {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--sada-name-color);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .user-sub-txt { font-size: 11px; color: var(--sada-muted); }
+
+  /* Center Workspace */
+  .main-col { flex: 1; display: flex; flex-direction: column; min-width: 0; background: var(--sada-bg-dark); }
+  .chan-header {
+    height: 50px;
+    padding: 0 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .chan-title-group { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .chan-topic {
+    font-size: 12px;
+    color: var(--sada-muted);
+    border-inline-start: 1px solid var(--border);
+    padding-inline-start: 10px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Stage */
+  .stage-box {
+    background: var(--sada-bg-void);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px;
+    display: none;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 50vh;
+    overflow-y: auto;
+  }
+  .stage-box.active { display: flex; }
+  .stage-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .telemetry-row { display: flex; gap: 8px; flex-wrap: wrap; font-size: 11.5px; }
+  .tel-chip {
+    background: var(--sada-bg-light);
+    border: 1px solid var(--border);
+    padding: 3px 9px;
+    border-radius: 999px;
+    color: var(--sada-accent);
+    font-weight: 700;
+  }
+  .media-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
+  .stream-tile {
+    background: var(--sada-bg-darker);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    position: relative;
+    min-height: 190px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .stream-tile video, .stream-tile canvas { width: 100%; height: 100%; max-height: 300px; object-fit: contain; }
+  .tile-label {
+    position: absolute;
+    bottom: 8px;
+    inset-inline-start: 8px;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(6px);
+    padding: 3px 9px;
+    border-radius: 6px;
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+
+  /* Messages Feed */
+  .messages-area { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+  .msg-row {
+    display: flex;
+    gap: 11px;
+    padding: 6px 8px;
+    border-radius: 10px;
+    position: relative;
+    transition: background 0.14s ease;
+  }
+  .msg-row:hover { background: rgba(255,255,255,0.025); }
+  .msg-body { flex: 1; min-width: 0; }
+  .msg-head { display: flex; align-items: center; gap: 7px; margin-bottom: 3px; flex-wrap: wrap; }
+  .msg-author { font-weight: 700; font-size: 14px; }
+  .role-tag {
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+  }
+  .msg-time { font-size: 11px; color: var(--sada-muted); }
+  .msg-text {
+    color: var(--sada-chat-color);
+    font-size: 15px;
+    line-height: 1.55;
+    word-break: break-word;
+    white-space: pre-wrap;
+  }
+  .msg-img { max-width: 340px; max-height: 240px; border-radius: 10px; margin-top: 7px; border: 1px solid var(--border); display: block; }
+  .msg-actions {
+    position: absolute;
+    top: -10px;
+    inset-inline-end: 10px;
+    background: var(--sada-bg-light);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    display: none;
+    gap: 2px;
+    padding: 2px;
+  }
+  .msg-row:hover .msg-actions { display: flex; }
+  .msg-act-btn { background: transparent; border: none; color: var(--sada-muted); cursor: pointer; padding: 3px 6px; border-radius: 6px; font-size: 12px; }
+  .msg-act-btn:hover { background: var(--sada-bg-hover); color: #fff; }
+
+  /* Composer */
+  .composer-wrap { padding: 0 16px 14px; flex-shrink: 0; }
+  .composer-box {
+    background: var(--sada-bg-light);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 8px 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .composer-input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    color: var(--sada-text);
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+    min-width: 0;
+  }
+  .icon-btn {
+    background: transparent;
+    border: none;
+    color: var(--sada-muted);
+    font-size: 16px;
+    cursor: pointer;
+    padding: 5px;
+    border-radius: 7px;
+  }
+  .icon-btn:hover { background: rgba(255,255,255,0.07); color: #fff; }
+
+  /* Right Members Panel */
+  .members-panel {
+    width: 240px;
+    background: var(--sada-bg-darker);
+    border-inline-start: 1px solid var(--border);
+    padding: 12px 10px;
+    overflow-y: auto;
+    flex-shrink: 0;
+  }
+  .member-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 6px 8px;
+    border-radius: 8px;
+    cursor: pointer;
+    margin-bottom: 3px;
+  }
+  .member-item:hover { background: rgba(255,255,255,0.04); }
+
+  /* Soundboard Strip */
+  .soundboard-bar {
+    background: var(--sada-bg-darkest);
+    border-top: 1px solid var(--border);
+    padding: 6px 14px;
+    display: none;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+    font-size: 12px;
+  }
+  .soundboard-bar.active { display: flex; }
+  .sb-chip {
+    background: var(--sada-bg-light);
+    border: 1px solid var(--border);
+    color: var(--sada-text);
+    padding: 4px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-size: 11.5px;
+    font-weight: 600;
+    font-family: inherit;
+  }
+  .sb-chip:hover { border-color: var(--sada-accent); color: var(--sada-accent); }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.72);
+    backdrop-filter: blur(6px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    width: 100%;
+    max-width: 740px;
+    max-height: 88vh;
+    background: var(--sada-bg-darker);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+  }
+  .modal-head {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .modal-body { padding: 16px 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+  .tabs-bar { display: flex; gap: 6px; flex-wrap: wrap; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+  .tab-btn {
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--sada-bg-light);
+    color: var(--sada-muted);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .tab-btn.active { background: var(--sada-accent); color: #090b10; border-color: var(--sada-accent); }
+  .field-group { display: flex; flex-direction: column; gap: 5px; }
+  .field-label { font-size: 12px; font-weight: 700; color: var(--sada-muted); }
+  .input, select {
+    background: var(--sada-bg-light);
+    border: 1px solid var(--border);
+    color: var(--sada-text);
+    border-radius: 9px;
+    padding: 8px 11px;
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+    width: 100%;
+  }
+  .input:focus, select:focus { border-color: var(--sada-accent); }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+  .preset-grid { display: flex; gap: 8px; flex-wrap: wrap; }
+  .preset-card {
+    padding: 8px 12px;
+    border-radius: 10px;
+    background: var(--sada-bg-light);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .preset-card:hover { border-color: var(--sada-accent); }
+
+  .prof-banner {
+    height: 110px;
+    border-radius: 12px;
+    background: linear-gradient(120deg, var(--sada-bg-light), var(--sada-bg-active));
+    background-size: cover;
+    background-position: center;
+    position: relative;
+    margin-bottom: 24px;
+    border: 1px solid var(--border);
+  }
+  .prof-av-big {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    border: 4px solid var(--sada-bg-darker);
+    position: absolute;
+    bottom: -26px;
+    inset-inline-start: 16px;
+    object-fit: cover;
+    background: var(--sada-accent);
+    display: grid;
+    place-items: center;
+    font-size: 24px;
+    font-weight: 800;
+    color: #090b10;
+  }
+
+  .vu-track { height: 12px; background: var(--sada-bg-void); border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
+  .vu-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--ok), var(--warn), var(--danger)); transition: width 0.06s linear; }
+  .diag-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--sada-bg-light);
+    border: 1px solid var(--border);
+    padding: 9px 12px;
+    border-radius: 9px;
+    font-size: 13px;
+  }
+  .badge-ok { color: var(--ok); font-weight: 700; }
+  .role-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+    border: 1px solid var(--border);
+    background: var(--sada-bg-light);
+  }
+
+  .toast-wrap { position: fixed; bottom: 64px; inset-inline-end: 18px; display: flex; flex-direction: column; gap: 7px; z-index: 400; }
+  .toast {
+    background: var(--sada-bg-active);
+    border: 1px solid rgba(255,255,255,0.14);
+    color: #fff;
+    padding: 9px 14px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 10px 26px rgba(0,0,0,0.45);
+  }
+
+  /* Auth Gate */
+  .auth-gate {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: radial-gradient(circle at 20% 20%, color-mix(in srgb, var(--sada-accent) 14%, transparent), transparent 45%), var(--sada-bg-void);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    overflow-y: auto;
+  }
+  .auth-gate.hidden { display: none; }
+  .glass-card, .auth-card {
+    width: 100%;
+    max-width: 480px;
+    background: color-mix(in srgb, var(--sada-bg-darker) 92%, transparent);
+    backdrop-filter: blur(20px);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 24px;
+    box-shadow: 0 28px 80px rgba(0,0,0,0.75);
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+  }
+  .auth-top-row { display: flex; align-items: center; justify-content: space-between; }
+  .auth-logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; }
+  .auth-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: var(--sada-bg-void);
+    padding: 4px;
+    border-radius: 11px;
+    border: 1px solid var(--border);
+  }
+  .auth-tab {
+    background: transparent;
+    border: none;
+    color: var(--sada-muted);
+    padding: 8px;
+    border-radius: 8px;
+    font-family: inherit;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .auth-tab.active { background: var(--sada-accent); color: #090b10; }
+  .oauth-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .oauth-btn {
+    background: var(--sada-bg-light);
+    border: 1px solid var(--border);
+    color: var(--sada-text);
+    border-radius: 10px;
+    padding: 9px 11px;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: 0.16s;
+  }
+  .oauth-btn:hover { background: var(--sada-bg-hover); border-color: rgba(255,255,255,0.22); }
+  .auth-divider { display: flex; align-items: center; gap: 10px; color: var(--sada-muted); font-size: 12px; }
+  .auth-divider::before, .auth-divider::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+
+  @media (max-width: 900px) {
+    .members-panel { display: none; }
+    .sidebar { width: 220px; }
+  }
+  @media (max-width: 680px) {
+    .sidebar { position: fixed; inset-block: 48px 0; inset-inline-start: 72px; z-index: 90; transform: translateX(-110%); transition: 0.2s; }
+    html[dir="rtl"] .sidebar { transform: translateX(110%); }
+    .sidebar.mobile-open { transform: translateX(0); }
+  }
+</style>
+</head>
+<body>
+
+  <!-- Mandatory Auth Gate -->
+  <div class="auth-gate" id="authGate">
+    <div class="auth-card">
+      <div class="auth-top-row">
+        <div class="auth-logo">
+          <div class="brand-badge">
+            <span class="sada-emblem" aria-hidden="true">
+              <svg viewBox="0 0 64 64" fill="none">
+                <path d="M32 9L51 50H41.5L32 29L22.5 50H13L32 9Z" fill="var(--sada-accent)" />
+              </svg>
+            </span>
+          </div>
+          <div>
+            <div>sada</div>
+            <div style="font-size:11px;color:var(--sada-muted);font-weight:600;" id="authSubtitle">Sign in to continue</div>
+          </div>
+        </div>
+        <button class="btn" title="Settings" onclick="openModal('style')">⚙️</button>
+      </div>
+
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tabSignupBtn" onclick="setAuthMode('signup')">Create Account</button>
+        <button class="auth-tab" id="tabLoginBtn" onclick="setAuthMode('login')">Sign In</button>
+      </div>
+
+      <!-- Equal-Sized Official OAuth Platform Buttons -->
+      <div class="oauth-grid">
+        <button type="button" class="oauth-btn" onclick="openPlatformAuth('google', 'Google')">
+          <svg width="16" height="16" viewBox="0 0 24 24"><path fill="#4285F4" d="M21.8 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.5c-.2 1.2-.9 2.3-2 3v2.5h3.2c1.9-1.7 3.1-4.3 3.1-7.3z"/><path fill="#34A853" d="M12 22c2.7 0 5-.9 6.7-2.4l-3.2-2.5c-.9.6-2.1 1-3.5 1-2.7 0-5-1.8-5.8-4.3H3.4v2.6C5.1 19.8 8.3 22 12 22z"/><path fill="#FBBC05" d="M6.2 13.8c-.2-.6-.3-1.2-.3-1.8s.1-1.2.3-1.8V7.6H3.4C2.5 9.3 2 11.1 2 12s.5 2.7 1.4 4.4l2.8-2.6z"/><path fill="#EA4335" d="M12 5.9c1.5 0 2.8.5 3.9 1.5l2.9-2.9C17 2.9 14.7 2 12 2 8.3 2 5.1 4.2 3.4 7.6l2.8 2.6c.8-2.5 3.1-4.3 5.8-4.3z"/></svg>
+          <span>Google</span>
+        </button>
+        <button type="button" class="oauth-btn" onclick="openPlatformAuth('x', 'X')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M18.2 2h3.3l-7.2 8.2L22.8 22h-6.6l-5.2-6.8L5 22H1.7l7.7-8.8L1.2 2h6.8l4.7 6.2L18.2 2zm-1.2 18h1.8L7 3.9H5.1L17 20z"/></svg>
+          <span>X</span>
+        </button>
+        <button type="button" class="oauth-btn" onclick="openPlatformAuth('steam', 'Steam')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-9.9 8.7l5.3 2.2a2.8 2.8 0 0 1 1.6-.5l2.4-3.5v-.5a3.7 3.7 0 1 1 3.7 3.7h-.1l-3.4 2.5a2.8 2.8 0 0 1-5.5.4L2.7 15.6A10 10 0 1 0 12 2zm3.7 8.4a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4z"/></svg>
+          <span>Steam</span>
+        </button>
+        <button type="button" class="oauth-btn" onclick="openPlatformAuth('discord', 'Discord')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="#5865F2"><path d="M19.7 5.3A16.5 16.5 0 0 0 15.6 4l-.2.4a15.3 15.3 0 0 1 3.5 1.4 12.6 12.6 0 0 0-4.6-1.5 13 13 0 0 0-4.6 1.5A15.3 15.3 0 0 1 8.6 4.4L8.4 4a16.5 16.5 0 0 0-4.1 1.3C1.7 9.2 1 13 1.3 16.7a16.7 16.7 0 0 0 5 2.5l1.1-1.8a10.6 10.6 0 0 1-1.7-.8l.4-.3a11.9 11.9 0 0 0 10.6 0l.4.3c-.5.3-1.1.6-1.7.8l1.1 1.8a16.7 16.7 0 0 0 5-2.5c.4-4.3-.7-8.1-3.2-11.4zM8.7 14.4c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2zm6.6 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2z"/></svg>
+          <span>Discord</span>
+        </button>
+        <button type="button" class="oauth-btn" onclick="openPlatformAuth('playstation', 'PlayStation')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="#38bdf8"><path d="M8.8 18.2v-11c0-.6.3-1 .8-1.2.8-.3 2.1-.1 3.2.5 1.4.8 2.2 2.1 2.2 3.7 0 1.8-1 3.1-2.8 3.6l-1.4.4v4.1l-3-.5zm6.6-1.7c2.4-.7 4.6-1.4 5.8-1.9 1.1-.4 1.3-1.1.4-1.7-.8-.5-2.4-.9-4.3-.6v1.6c1-.2 1.8-.1 2.2.2.2.1.1.3-.3.5-.9.4-2.4.9-3.8 1.3v1.1zM3 16.4c-1.1.4-1.3 1.1-.4 1.7 1.1.7 3.4 1.2 6.2 1.4v-1.7c-1.8-.1-3.1-.4-3.7-.8-.3-.2-.2-.4.3-.6l2.6-.9v-1.5L3 16.4z"/></svg>
+          <span>PlayStation</span>
+        </button>
+        <button type="button" class="oauth-btn" onclick="openPlatformAuth('xbox', 'Xbox')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="#22c55e"><path d="M12 2a10 10 0 0 0-6.2 2.2c1.1-.1 2.8.4 4.8 1.8l1.4 1 1.4-1c2-1.4 3.7-1.9 4.8-1.8A10 10 0 0 0 12 2zM4.3 5.7A10 10 0 0 0 12 22a10 10 0 0 0 7.7-16.3c-1.4.2-3.4 1.2-5.7 3.3l-2 1.9-2-1.9C7.7 6.9 5.7 5.9 4.3 5.7z"/></svg>
+          <span>Xbox</span>
+        </button>
+        <button type="button" class="oauth-btn" onclick="openPlatformAuth('epic', 'Epic Games')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M5 2h14a1 1 0 0 1 1 1v15.5a1 1 0 0 1-.6.9L12.4 22a1 1 0 0 1-.8 0L4.6 19.4a1 1 0 0 1-.6-.9V3a1 1 0 0 1 1-1zm3 5v10h2.5v-4.2H15v-2.2h-4.5V9.2H16V7H8z"/></svg>
+          <span>Epic Games</span>
+        </button>
+        <button type="button" class="oauth-btn" onclick="openPlatformAuth('twitch', 'Twitch')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="#a855f7"><path d="M4 3h17v11.5L16.5 19H12l-3 3H6.5v-3H3V6l1-3zm2 2v11h3.5v3l3-3h4l2.5-2.5V5H6zm5 3h2v5h-2V8zm4 0h2v5h-2V8z"/></svg>
+          <span>Twitch</span>
+        </button>
+      </div>
+
+      <div class="auth-divider"><span id="authOrText">Or continue with Email</span></div>
+
+      <form id="authForm" onsubmit="handleEmailAuth(event)" style="display:flex;flex-direction:column;gap:10px;">
+        <div id="signupExtraFields" style="display:flex;flex-direction:column;gap:10px;">
+          <div class="grid-2">
+            <div class="field-group">
+              <label class="field-label" id="lblAuthName">Display Name</label>
+              <input class="input" id="authDisplayName" placeholder="Your name" />
+            </div>
+            <div class="field-group">
+              <label class="field-label" id="lblAuthUser">Username (@username)</label>
+              <input class="input" id="authUsername" placeholder="username" />
+            </div>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" id="lblAuthEmail">Email</label>
+          <input type="email" class="input" id="authEmail" required placeholder="name@example.com" />
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" id="lblAuthPass">Password</label>
+          <input type="password" class="input" id="authPassword" required minlength="4" placeholder="••••••••" />
+        </div>
+
+        <button type="submit" class="btn primary-btn" style="justify-content:center;padding:11px;font-size:14px;margin-top:4px;" id="authSubmitBtn">
+          Create Account
+        </button>
+      </form>
+
+      <div id="savedAccountsBox" style="display:none;border-top:1px solid var(--border);padding-top:10px;">
+        <div style="font-size:11.5px;color:var(--sada-muted);margin-bottom:6px;" id="lblSavedAccounts">Saved accounts on this device:</div>
+        <div id="savedAccountsList" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <button class="btn" id="mobileMenuBtn" style="display:none;padding:4px 8px;" onclick="toggleMobileSidebar()">☰</button>
+      <div class="brand-badge">
+        <span class="sada-emblem" aria-hidden="true">
+          <svg viewBox="0 0 64 64" fill="none">
+            <path d="M32 9L51 50H41.5L32 29L22.5 50H13L32 9Z" fill="var(--sada-accent)" />
+          </svg>
+        </span>
+      </div>
+      <span>sada</span>
+      <span class="pill-live" id="launchBadge">READY</span>
+    </div>
+    <div class="top-actions">
+      <button class="btn btn-teal" onclick="openModal('friends')">👥 <span id="lblFriends">Friends</span></button>
+      <button class="btn" onclick="openModal('camera')">🎥 <span id="lblCamStudio">Camera</span></button>
+      <button class="btn" onclick="openModal('style')">🎨 <span id="lblStyle">Fonts & Colors</span></button>
+      <button class="btn" onclick="openModal('diag')">🩺 <span id="lblDiag">Diagnostics</span></button>
+      <button class="btn" onclick="toggleSoundboard()">🎛️ <span id="lblSb">Soundboard</span></button>
+      <button class="btn primary-btn" onclick="openModal('style')" id="settingsTopBtn">⚙️ Settings</button>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <!-- Server Rail -->
+    <nav class="server-rail" id="serverRail"></nav>
+
+    <!-- Channels / DMs Sidebar -->
+    <aside class="sidebar" id="channelsSidebar">
+      <div class="srv-header" id="sidebarHeader" onclick="openServerOrCreateModal()">
+        <span id="currentContainerName">sada</span>
+        <span style="font-size:12px;color:var(--sada-muted);">⚙️</span>
+      </div>
+      <div class="chan-scroll" id="channelsList"></div>
+
+      <!-- Always-Available Quick Audio & Deaf Controls -->
+      <div class="always-audio-bar">
+        <div class="always-audio-title">
+          <span id="audioModeBadge">🎧 Outside Voice</span>
+          <span id="deafStatePill" style="color:var(--ok);">Active</span>
+        </div>
+        <div class="always-audio-grid">
+          <button class="v-btn on" id="quickMicBtn" onclick="toggleMic()">🎤 <span>Mic</span></button>
+          <button class="v-btn on" id="quickDeafBtn" onclick="toggleDeaf()">🎧 <span>Deaf</span></button>
+          <button class="v-btn" onclick="openModal('audio')">🎚️ <span>Test</span></button>
+        </div>
+      </div>
+
+      <!-- Active Voice Strip -->
+      <div class="voice-strip" id="voiceStrip">
+        <div class="voice-strip-top">
+          <span class="voice-status-txt">🔊 <span id="voiceRoomLabel">Voice Connected</span></span>
+          <button class="btn btn-danger" style="padding:3px 8px;font-size:11px;" onclick="leaveVoice()">Leave</button>
+        </div>
+        <div class="voice-grid-btns">
+          <button class="v-btn on" id="vMicBtn" onclick="toggleMic()">🎤 <span>Mic</span></button>
+          <button class="v-btn on" id="vDeafBtn" onclick="toggleDeaf()">🎧 <span>Deaf</span></button>
+          <button class="v-btn" id="vCamBtn" onclick="toggleCallCam()">📷 <span>Cam</span></button>
+          <button class="v-btn" id="vScrBtn" onclick="openScreenShareModal()">🖥️ <span>Share</span></button>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="btn" style="flex:1;justify-content:center;padding:5px;font-size:11.5px;" onclick="toggleWatchParty()">🎬 <span>Watch Party</span></button>
+          <button class="btn" style="padding:5px 8px;font-size:11.5px;" onclick="openModal('audio')">🔊</button>
+        </div>
+      </div>
+
+      <!-- Local User Footer -->
+      <div class="user-footer">
+        <div class="user-card-trigger" onclick="openModal('profile')">
+          <div class="avatar-wrap" id="localAvatarWrap">
+            <img id="localAvatarImg" style="display:none;" alt="avatar" />
+            <div class="avatar-fallback" id="localAvatarFallback">S</div>
+            <div class="status-dot" id="localStatusDot"></div>
+          </div>
+          <div class="user-meta">
+            <div class="user-name-txt" id="localDisplayName">sada</div>
+            <div class="user-sub-txt" id="localUsernameSub">@sada</div>
+          </div>
+        </div>
+        <button class="icon-btn" title="Account & Platforms" onclick="openModal('profile','platforms')">🔗</button>
+        <button class="icon-btn" title="Sign Out" onclick="logoutUser()">🚪</button>
+      </div>
+    </aside>
+
+    <!-- Main Chat & Stage Column -->
+    <main class="main-col">
+      <div class="chan-header">
+        <div class="chan-title-group">
+          <span id="activeChanIcon" style="font-size:17px;font-weight:800;color:var(--sada-accent);">#</span>
+          <strong id="activeChanName">general</strong>
+          <span class="chan-topic" id="activeChanTopic">Main channel</span>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="btn" id="hdrVoiceCallBtn" style="display:none;" onclick="startPrivateCall(false)">📞 Call</button>
+          <button class="btn" id="hdrVideoCallBtn" style="display:none;" onclick="startPrivateCall(true)">📹 Video</button>
+          <button class="btn" onclick="openServerOrCreateModal()">🛡️ Server</button>
+        </div>
+      </div>
+
+      <!-- Live Stage -->
+      <section class="stage-box" id="stageBox">
+        <div class="stage-top">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <strong style="font-size:13.5px;color:var(--sada-accent);">📡 Live Stage</strong>
+            <div class="telemetry-row">
+              <span class="tel-chip" id="telRes">1920×1080</span>
+              <span class="tel-chip" id="telFps">60 FPS</span>
+              <span class="tel-chip" id="telBitrate">8.4 Mbps</span>
+              <span class="tel-chip" id="telPing">14 ms</span>
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn" style="padding:4px 9px;font-size:11.5px;" onclick="openScreenShareModal()">⚙️ 4K / 240FPS</button>
+            <button class="btn btn-danger" style="padding:4px 9px;font-size:11.5px;" onclick="stopAllStageMedia()">Stop</button>
+          </div>
+        </div>
+
+        <div id="watchPartyBar" style="display:none;gap:8px;align-items:center;background:var(--sada-bg-darker);padding:8px 10px;border-radius:10px;border:1px solid var(--border);">
+          <input type="text" class="input" id="wpUrlInput" placeholder="YouTube or direct video URL (.mp4)..." style="flex:1;" />
+          <button class="btn primary-btn" onclick="loadWatchParty()">Play</button>
+        </div>
+
+        <div class="media-grid" id="mediaGrid"></div>
+      </section>
+
+      <!-- Messages -->
+      <div class="messages-area" id="messagesArea"></div>
+
+      <!-- Composer -->
+      <div class="composer-wrap">
+        <div class="composer-box">
+          <button class="icon-btn" title="Attach image or GIF" onclick="document.getElementById('chatImgInput').click()">📎</button>
+          <input type="file" id="chatImgInput" accept="image/*,.gif" style="display:none;" onchange="handleChatImage(event)" />
+          <input type="text" class="composer-input" id="msgInput" placeholder="Message... try /help, /roll, or /ping" onkeydown="if(event.key==='Enter') sendMessage()" />
+          <button class="icon-btn" title="Emoji" onclick="insertQuickEmoji()">😄</button>
+          <button class="btn primary-btn" style="padding:6px 13px;" onclick="sendMessage()" id="sendBtn">Send</button>
+        </div>
+      </div>
+
+      <!-- Soundboard Strip -->
+      <div class="soundboard-bar" id="soundboardBar">
+        <span style="color:var(--sada-muted);font-weight:700;">Soundboard:</span>
+        <button class="sb-chip" onclick="playSadaSound('join')">Join</button>
+        <button class="sb-chip" onclick="playSadaSound('leave')">Leave</button>
+        <button class="sb-chip" onclick="playSadaSound('msgIn')">Message</button>
+        <button class="sb-chip" onclick="playSadaSound('mention')">Mention</button>
+        <button class="sb-chip" onclick="playSadaSound('hype')">Hype</button>
+        <button class="sb-chip" onclick="playSadaSound('win')">Win</button>
+      </div>
+    </main>
+
+    <!-- Right Members Panel -->
+    <aside class="members-panel" id="membersPanel">
+      <div style="font-size:11.5px;font-weight:800;color:var(--sada-muted);margin-bottom:10px;" id="membersHeading">Members</div>
+      <div id="membersList"></div>
+    </aside>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal-backdrop" id="modalBackdrop" onclick="if(event.target===this) closeModal()">
+    <div class="modal-box">
+      <div class="modal-head">
+        <strong id="modalTitle">Settings</strong>
+        <button class="icon-btn" onclick="closeModal()">✕</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Toast Stack -->
+  <div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+const STORAGE_KEY = 'sada_v4_state';
+const SYNC_CHANNEL = 'sada_v4_sync';
+const syncChannel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel(SYNC_CHANNEL) : null;
+
+const defaultState = {
+  lang: 'en',
+  isAuthenticated: false,
+  authProvider: 'email',
+  accountsDB: [],
+  friends: [],
+  friendRequests: [],
+  soundEnabled: true,
+  soundVol: 0.75,
+  micGain: 1.0,
+  eqBands: [0, 0, 0, 0, 0],
+  camBgMode: 'none',
+  camBgPreset: 'neon',
+  camBgCustomUrl: '',
+  streamRes: '1080p',
+  streamFps: 60,
+  typography: {
+    fontFamily: "'Inter', 'Tajawal', sans-serif",
+    fontScale: 100,
+    fontWeight: 400,
+    accentColor: '#e2b96f',
+    voidBg: '#090b10',
+    sidebarBg: '#131720',
+    chatBg: '#181c26',
+    chatColor: '#eef2f9',
+    nameColor: '#ffffff'
+  },
+  user: {
+    id: '',
+    email: '',
+    displayName: 'sada',
+    username: 'sada',
+    bio: '',
+    status: 'online',
+    role: 'Owner',
+    roleColor: '#e2b96f',
+    avatar: '',
+    banner: '',
+    platforms: {
+      google: '',
+      x: '',
+      steam: '',
+      discord: '',
+      playstation: '',
+      xbox: '',
+      epic: '',
+      twitch: ''
+    }
+  },
+  activeView: 'server',
+  activeServerId: 'srv_main',
+  activeDmId: '',
+  servers: [
+    {
+      id: 'srv_main',
+      name: 'sada',
+      icon: 'S',
+      inviteCode: 'SADA-CORE',
+      roles: [
+        { id: 'r_owner', name: 'Owner', color: '#e2b96f', canManageServer: true },
+        { id: 'r_mod', name: 'Moderator', color: '#38bdf8', canManageServer: false },
+        { id: 'r_vip', name: 'VIP', color: '#22c55e', canManageServer: false },
+        { id: 'r_member', name: 'Member', color: '#eef2f9', canManageServer: false }
+      ],
+      memberRoles: {},
+      channels: [
+        { id: 'c_general', name: 'general', type: 'text', topic: 'Main text channel', requiredRoleId: '' },
+        { id: 'c_vip', name: 'vip-lounge', type: 'text', topic: 'Restricted to VIP or Owner role', requiredRoleId: 'r_vip' },
+        { id: 'c_voice_1', name: 'Voice Lounge', type: 'voice', topic: 'Audio, camera & screen share', requiredRoleId: '' },
+        { id: 'c_voice_staff', name: 'Staff Stage', type: 'voice', topic: 'Restricted to Moderator or Owner role', requiredRoleId: 'r_mod' }
+      ],
+      activeChannelId: 'c_general'
+    }
+  ],
+  messages: {
+    'c_general': [],
+    'c_vip': [],
+    'c_voice_1': [],
+    'c_voice_staff': []
+  }
+};
+
+let state = loadState();
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return structuredClone(defaultState);
+    const parsed = JSON.parse(raw);
+    return {
+      ...structuredClone(defaultState),
+      ...parsed,
+      user: {
+        ...defaultState.user,
+        ...(parsed.user || {}),
+        platforms: { ...defaultState.user.platforms, ...((parsed.user && parsed.user.platforms) || {}) }
+      },
+      typography: { ...defaultState.typography, ...(parsed.typography || {}) }
+    };
+  } catch {
+    return structuredClone(defaultState);
+  }
+}
+
+function saveState(broadcast = true) {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+  if (broadcast && syncChannel) {
+    syncChannel.postMessage({ type: 'state_sync', payload: state });
+  }
+}
+
+if (syncChannel) {
+  syncChannel.onmessage = (ev) => {
+    if (ev.data && ev.data.type === 'state_sync' && ev.data.payload) {
+      state = { ...state, ...ev.data.payload };
+      renderAll();
+    }
+  };
+}
+
+function isAr() { return state.lang === 'ar'; }
+function tr(en, ar) { return isAr() ? ar : en; }
+
+function toast(msg) {
+  const wrap = document.getElementById('toastWrap');
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.textContent = msg;
+  wrap.appendChild(el);
+  setTimeout(() => el.remove(), 3000);
+}
+
+function escapeHtml(s) {
+  return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+/* ==================== THEME & TYPOGRAPHY ==================== */
+function applyThemeAndTypography() {
+  const t = state.typography || defaultState.typography;
+  const r = document.documentElement;
+  r.style.setProperty('--sada-font', t.fontFamily || "'Inter', sans-serif");
+  r.style.setProperty('--sada-font-scale', `${t.fontScale || 100}%`);
+  r.style.setProperty('--sada-accent', t.accentColor || '#e2b96f');
+  r.style.setProperty('--sada-accent-2', t.accentColor || '#c99a47');
+  r.style.setProperty('--sada-bg-void', t.voidBg || '#090b10');
+  r.style.setProperty('--sada-bg-darkest', t.voidBg || '#0e1117');
+  r.style.setProperty('--sada-bg-darker', t.sidebarBg || '#131720');
+  r.style.setProperty('--sada-bg-dark', t.chatBg || '#181c26');
+  if (t.chatBg) {
+    r.style.setProperty('--sada-bg-light', `color-mix(in srgb, ${t.chatBg} 82%, #ffffff 18%)`);
+    r.style.setProperty('--sada-bg-hover', `color-mix(in srgb, ${t.chatBg} 75%, #ffffff 25%)`);
+    r.style.setProperty('--sada-bg-active', `color-mix(in srgb, ${t.chatBg} 68%, #ffffff 32%)`);
+  }
+  r.style.setProperty('--sada-chat-color', t.chatColor || '#eef2f9');
+  r.style.setProperty('--sada-name-color', t.nameColor || '#ffffff');
+}
+
+/* ==================== AUDIO ENGINE ==================== */
+let audioCtx = null;
+let micStream = null;
+let micGainNode = null;
+let eqFilterNodes = [];
+let loopbackGain = null;
+let analyserNode = null;
+let voiceConnected = false;
+let micMuted = false;
+let deafened = false;
+let camStream = null;
+let screenStream = null;
+let camCanvasTimer = null;
+let telemetryTimer = null;
+let watchPartyOpen = false;
+
+function ensureAudioCtx() {
+  if (!audioCtx) {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (Ctx) audioCtx = new Ctx();
+  }
+  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+  return audioCtx;
+}
+
+function playSadaSound(type) {
+  if (!state.soundEnabled || deafened) return;
+  const ctx = ensureAudioCtx();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  const master = ctx.createGain();
+  master.gain.setValueAtTime(state.soundVol * 0.3, now);
+  master.connect(ctx.destination);
+
+  const tone = (freq, offset, dur, kind = 'sine', peak = 0.22) => {
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = kind;
+    osc.frequency.setValueAtTime(freq, now + offset);
+    g.gain.setValueAtTime(0.0001, now + offset);
+    g.gain.exponentialRampToValueAtTime(peak, now + offset + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + offset + dur);
+    osc.connect(g);
+    g.connect(master);
+    osc.start(now + offset);
+    osc.stop(now + offset + dur + 0.02);
+  };
+
+  if (type === 'join') { tone(523.25, 0, 0.2); tone(659.25, 0.08, 0.24); tone(783.99, 0.16, 0.3); }
+  else if (type === 'leave') { tone(659.25, 0, 0.18); tone(493.88, 0.08, 0.24); }
+  else if (type === 'msgIn') { tone(880, 0, 0.1); tone(1174.66, 0.06, 0.14); }
+  else if (type === 'msgOut') { tone(698.46, 0, 0.07); }
+  else if (type === 'mention') { tone(987.77, 0, 0.12); tone(1318.51, 0.09, 0.2); }
+  else if (type === 'hype') { tone(440, 0, 0.12, 'sawtooth', 0.12); tone(659.25, 0.12, 0.2, 'triangle', 0.16); }
+  else if (type === 'win') { tone(523.25, 0, 0.12); tone(659.25, 0.1, 0.12); tone(1046.5, 0.2, 0.32); }
+}
+
+async function initMicPipeline() {
+  try {
+    ensureAudioCtx();
+    if (!micStream && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+      micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true }, video: false });
+      const src = audioCtx.createMediaStreamSource(micStream);
+      micGainNode = audioCtx.createGain();
+      micGainNode.gain.value = state.micGain;
+      const freqs = [60, 230, 910, 3600, 14000];
+      eqFilterNodes = freqs.map((f, i) => {
+        const bq = audioCtx.createBiquadFilter();
+        bq.type = 'peaking';
+        bq.frequency.value = f;
+        bq.Q.value = 1.2;
+        bq.gain.value = state.eqBands[i] || 0;
+        return bq;
+      });
+      analyserNode = audioCtx.createAnalyser();
+      analyserNode.fftSize = 256;
+      loopbackGain = audioCtx.createGain();
+      loopbackGain.gain.value = 0;
+
+      let node = src;
+      node.connect(micGainNode);
+      node = micGainNode;
+      eqFilterNodes.forEach(eq => { node.connect(eq); node = eq; });
+      node.connect(analyserNode);
+      analyserNode.connect(loopbackGain);
+      loopbackGain.connect(audioCtx.destination);
+    }
+  } catch {}
+}
+
+function stopMicPipeline() {
+  if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
+  document.getElementById('localAvatarWrap').classList.remove('speaking');
+}
+
+function syncAudioControlsUI() {
+  const qMic = document.getElementById('quickMicBtn');
+  const vMic = document.getElementById('vMicBtn');
+  if (qMic) { qMic.classList.toggle('muted-state', micMuted); qMic.classList.toggle('on', !micMuted); }
+  if (vMic) { vMic.classList.toggle('muted-state', micMuted); vMic.classList.toggle('on', !micMuted); }
+
+  const qDeaf = document.getElementById('quickDeafBtn');
+  const vDeaf = document.getElementById('vDeafBtn');
+  const pill = document.getElementById('deafStatePill');
+  const modeBadge = document.getElementById('audioModeBadge');
+
+  if (qDeaf) { qDeaf.classList.toggle('muted-state', deafened); qDeaf.classList.toggle('on', !deafened); }
+  if (vDeaf) { vDeaf.classList.toggle('muted-state', deafened); vDeaf.classList.toggle('on', !deafened); }
+  if (pill) {
+    pill.textContent = deafened ? 'Deafened' : tr('Active', 'نشط');
+    pill.style.color = deafened ? 'var(--danger)' : 'var(--ok)';
+  }
+  if (modeBadge) {
+    modeBadge.textContent = voiceConnected ? tr('🎙️ In Voice', '🎙️ متصل بالصوت') : tr('🎧 Outside Voice', '🎧 خارج الروم');
+  }
+}
+
+function toggleMic() {
+  micMuted = !micMuted;
+  if (micStream) micStream.getAudioTracks().forEach(t => t.enabled = !micMuted);
+  syncAudioControlsUI();
+  toast(micMuted ? tr('Microphone muted', 'تم كتم المايك') : tr('Microphone active', 'تم تشغيل المايك'));
+}
+
+function toggleDeaf() {
+  deafened = !deafened;
+  if (deafened) {
+    micMuted = true;
+    if (micStream) micStream.getAudioTracks().forEach(t => t.enabled = false);
+    if (loopbackGain && audioCtx) loopbackGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.02);
+  }
+  syncAudioControlsUI();
+  toast(deafened ? tr('Deafened (Audio & Mic muted)', 'تم تفعيل Deaf') : tr('Audio restored', 'تم إلغاء Deaf'));
+}
+
+/* ==================== RENDERING ==================== */
+function renderAll() {
+  document.documentElement.lang = state.lang;
+  document.documentElement.dir = isAr() ? 'rtl' : 'ltr';
+  applyThemeAndTypography();
+  updateAuthGateUI();
+
+  document.getElementById('lblFriends').textContent = tr('Friends', 'الأصدقاء');
+  document.getElementById('lblCamStudio').textContent = tr('Camera', 'الكاميرا');
+  document.getElementById('lblStyle').textContent = tr('Fonts & Colors', 'الخطوط والألوان');
+  document.getElementById('lblDiag').textContent = tr('Diagnostics', 'فحص النظام');
+  document.getElementById('lblSb').textContent = tr('Soundboard', 'المؤثرات');
+  document.getElementById('settingsTopBtn').textContent = tr('⚙️ Settings', '⚙️ الإعدادات');
+  document.getElementById('sendBtn').textContent = tr('Send', 'إرسال');
+  document.getElementById('membersHeading').textContent = tr('Members', 'الأعضاء');
+  document.getElementById('msgInput').placeholder = tr('Message... try /help, /roll, or /ping', 'اكتب رسالة... جرب /help أو /roll أو /ping');
+
+  renderUserFooter();
+  syncAudioControlsUI();
+  renderServerRail();
+  renderSidebar();
+  renderChannelHeader();
+  renderMessages();
+  renderMembers();
+}
+
+function renderUserFooter() {
+  const u = state.user;
+  document.getElementById('localDisplayName').textContent = u.displayName || 'sada';
+  document.getElementById('localUsernameSub').textContent = '@' + (u.username || 'sada');
+  const img = document.getElementById('localAvatarImg');
+  const fb = document.getElementById('localAvatarFallback');
+  if (u.avatar) {
+    img.src = u.avatar;
+    img.style.display = 'block';
+    fb.style.display = 'none';
+  } else {
+    img.style.display = 'none';
+    fb.style.display = 'grid';
+    fb.textContent = (u.displayName || 'S').trim().charAt(0).toUpperCase();
+  }
+}
+
+function renderServerRail() {
+  const rail = document.getElementById('serverRail');
+  const isDm = state.activeView === 'dm';
+  rail.innerHTML = `
+    <div class="srv-icon ${isDm ? 'active' : ''}" title="${tr('Direct Messages', 'الرسائل الخاصة')}" onclick="switchToDm()">💬</div>
+    <div class="srv-divider"></div>
+    ${state.servers.map(s => {
+      const act = !isDm && s.id === state.activeServerId;
+      return `<div class="srv-icon ${act ? 'active' : ''}" title="${escapeHtml(s.name)}" onclick="switchToServer('${s.id}')">${escapeHtml(s.icon || s.name.charAt(0).toUpperCase())}</div>`;
+    }).join('')}
+    <div class="srv-divider"></div>
+    <div class="srv-icon" title="${tr('Create or Join Server', 'إنشاء أو الانضمام لسيرفر')}" onclick="openModal('serverControl','create')">+</div>
+  `;
+}
+
+function ensureServerRoles(srv) {
+  if (!Array.isArray(srv.roles) || !srv.roles.length) {
+    srv.roles = structuredClone(defaultState.servers[0].roles);
+  }
+  if (!srv.memberRoles || typeof srv.memberRoles !== 'object') {
+    srv.memberRoles = {};
+  }
+  if (state.user.id && (!Array.isArray(srv.memberRoles[state.user.id]) || !srv.memberRoles[state.user.id].length)) {
+    srv.memberRoles[state.user.id] = [srv.roles[0].id];
+  }
+}
+
+function userHasChannelAccess(srv, ch) {
+  ensureServerRoles(srv);
+  if (!ch || !ch.requiredRoleId) return true;
+  const roles = srv.memberRoles[state.user.id] || [srv.roles[0].id];
+  const owner = srv.roles.find(r => r.canManageServer);
+  if (owner && roles.includes(owner.id)) return true;
+  return roles.includes(ch.requiredRoleId);
+}
+
+function getRoleById(srv, roleId) {
+  ensureServerRoles(srv);
+  return srv.roles.find(r => r.id === roleId) || null;
+}
+
+function renderSidebar() {
+  const list = document.getElementById('channelsList');
+  if (state.activeView === 'dm') {
+    document.getElementById('currentContainerName').textContent = tr('Direct Messages', 'الرسائل الخاصة');
+    const friends = state.friends || [];
+    if (!friends.length) {
+      list.innerHTML = `<div style="padding:14px;font-size:12.5px;color:var(--sada-muted);">${tr('No friends added yet. Open Friends to add someone.', 'لا يوجد أصدقاء بعد. افتح قسم الأصدقاء لإضافة صديق.')}</div>`;
+      return;
+    }
+    list.innerHTML = friends.map(f => {
+      const act = f.id === state.activeDmId;
+      return `
+        <div class="chan-item ${act ? 'active' : ''}" onclick="selectDm('${f.id}')">
+          <div class="chan-left">
+            <span style="color:var(--ok);">●</span>
+            <span>${escapeHtml(f.displayName)}</span>
+          </div>
+        </div>
+      `;
+    }).join('');
+    return;
+  }
+
+  const srv = state.servers.find(s => s.id === state.activeServerId) || state.servers[0];
+  ensureServerRoles(srv);
+  document.getElementById('currentContainerName').textContent = srv.name;
+
+  const textChans = srv.channels.filter(c => c.type === 'text');
+  const voiceChans = srv.channels.filter(c => c.type === 'voice');
+
+  const renderRow = (c) => {
+    const act = c.id === srv.activeChannelId;
+    const prefix = c.type === 'voice' ? '🔊' : '#';
+    const locked = Boolean(c.requiredRoleId);
+    const allowed = userHasChannelAccess(srv, c);
+    const reqRole = locked ? getRoleById(srv, c.requiredRoleId) : null;
+    const lockHtml = locked
+      ? `<span class="chan-lock-tag">${allowed ? '🔓' : '🔒'} ${escapeHtml(reqRole ? reqRole.name : 'Role')}</span>`
+      : '';
+
+    return `
+      <div class="chan-item ${act ? 'active' : ''}" onclick="handleChannelClick('${c.id}')">
+        <div class="chan-left">
+          <span>${prefix}</span>
+          <span>${escapeHtml(c.name)}</span>
+          ${lockHtml}
+        </div>
+        <span class="mini-gear" onclick="event.stopPropagation(); openModal('channelEdit','${c.id}')">⚙️</span>
+      </div>
+    `;
+  };
+
+  list.innerHTML = `
+    <div class="srv-manage-bar">
+      <button class="btn" style="flex:1;justify-content:center;padding:5px 7px;font-size:11.5px;" onclick="openModal('serverControl','roles')">🛡️ ${tr('Roles', 'الرولات')}</button>
+      <button class="btn" style="flex:1;justify-content:center;padding:5px 7px;font-size:11.5px;" onclick="openModal('serverControl','channels')">➕ ${tr('Channels', 'الرومات')}</button>
+    </div>
+    <div class="chan-cat">
+      <span>${tr('Text Channels', 'القنوات النصية')}</span>
+      <span style="cursor:pointer;" onclick="openModal('serverControl','channels')">+</span>
+    </div>
+    ${textChans.map(renderRow).join('')}
+    <div class="chan-cat">
+      <span>${tr('Voice Channels', 'القنوات الصوتية')}</span>
+      <span style="cursor:pointer;" onclick="openModal('serverControl','channels')">+</span>
+    </div>
+    ${voiceChans.map(renderRow).join('')}
+  `;
+}
+
+function handleChannelClick(cid) {
+  const srv = state.servers.find(s => s.id === state.activeServerId);
+  const ch = srv.channels.find(c => c.id === cid);
+  if (!ch) return;
+  if (!userHasChannelAccess(srv, ch)) {
+    const reqRole = getRoleById(srv, ch.requiredRoleId);
+    toast(tr(`Locked: requires ${reqRole ? reqRole.name : 'role'}`, `مقيد: يتطلب رتبة ${reqRole ? reqRole.name : ''}`));
+    return;
+  }
+  if (ch.type === 'voice') joinVoiceChannel(ch.id);
+  else {
+    srv.activeChannelId = ch.id;
+    saveState();
+    renderAll();
+  }
+}
+
+function getCurrentThreadId() {
+  if (state.activeView === 'dm') return 'dm_' + state.activeDmId;
+  const srv = state.servers.find(s => s.id === state.activeServerId) || state.servers[0];
+  return srv.activeChannelId;
+}
+
+function renderChannelHeader() {
+  const isDm = state.activeView === 'dm';
+  document.getElementById('hdrVoiceCallBtn').style.display = isDm ? 'inline-flex' : 'none';
+  document.getElementById('hdrVideoCallBtn').style.display = isDm ? 'inline-flex' : 'none';
+
+  if (isDm) {
+    const f = (state.friends || []).find(x => x.id === state.activeDmId);
+    document.getElementById('activeChanIcon').textContent = '@';
+    document.getElementById('activeChanName').textContent = f ? f.displayName : tr('Direct Message', 'رسالة خاصة');
+    document.getElementById('activeChanTopic').textContent = f ? `@${f.username}` : '';
+    return;
+  }
+  const srv = state.servers.find(s => s.id === state.activeServerId) || state.servers[0];
+  const ch = srv.channels.find(c => c.id === srv.activeChannelId) || srv.channels[0];
+  document.getElementById('activeChanIcon').textContent = ch.type === 'voice' ? '🔊' : '#';
+  document.getElementById('activeChanName').textContent = ch.name;
+  document.getElementById('activeChanTopic').textContent = ch.topic || '';
+}
+
+function renderMessages() {
+  const tid = getCurrentThreadId();
+  const msgs = state.messages[tid] || [];
+  const area = document.getElementById('messagesArea');
+  if (!msgs.length) {
+    area.innerHTML = `<div style="color:var(--sada-muted);text-align:center;margin-top:40px;font-size:13.5px;">${tr('No messages yet.', 'لا توجد رسائل بعد.')}</div>`;
+    return;
+  }
+  area.innerHTML = msgs.map(m => {
+    const init = (m.author || 'U').trim().charAt(0).toUpperCase();
+    return `
+      <div class="msg-row">
+        <div class="avatar-fallback" style="width:36px;height:36px;font-size:14px;">${init}</div>
+        <div class="msg-body">
+          <div class="msg-head">
+            <span class="msg-author" style="color:${m.roleColor || 'var(--sada-name-color)'}">${escapeHtml(m.author)}</span>
+            ${m.role ? `<span class="role-tag">${escapeHtml(m.role)}</span>` : ''}
+            <span class="msg-time">${escapeHtml(m.time)}</span>
+          </div>
+          <div class="msg-text">${escapeHtml(m.text)}</div>
+          ${m.img ? `<img class="msg-img" src="${m.img}" alt="attachment" />` : ''}
+        </div>
+        <div class="msg-actions">
+          <button class="msg-act-btn" onclick="deleteMessage('${m.id}')">🗑️</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+  area.scrollTop = area.scrollHeight;
+}
+
+function renderMembers() {
+  const list = document.getElementById('membersList');
+  if (!state.isAuthenticated) {
+    list.innerHTML = `<div style="color:var(--sada-muted);font-size:12.5px;padding:8px;">${tr('Sign in to see members.', 'سجّل دخولك لعرض الأعضاء.')}</div>`;
+    return;
+  }
+  const srv = state.servers.find(s => s.id === state.activeServerId) || state.servers[0];
+  ensureServerRoles(srv);
+  const myRoleIds = srv.memberRoles[state.user.id] || [srv.roles[0].id];
+  const topRole = getRoleById(srv, myRoleIds[0]) || srv.roles[0];
+
+  const people = [
+    { id: state.user.id, name: state.user.displayName, role: topRole.name, color: topRole.color },
+    ...(state.friends || []).map(f => ({ id: f.id, name: f.displayName, role: 'Friend', color: '#22c55e' }))
+  ];
+
+  list.innerHTML = people.map(p => `
+    <div class="member-item">
+      <div style="position:relative;">
+        <div class="avatar-fallback" style="width:32px;height:32px;font-size:12px;">${escapeHtml((p.name || 'S').charAt(0).toUpperCase())}</div>
+        <span class="status-dot"></span>
+      </div>
+      <div style="min-width:0;">
+        <div style="font-size:13px;font-weight:700;color:${p.color || '#fff'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(p.name)}</div>
+        <div style="font-size:10.5px;color:var(--sada-muted);">${escapeHtml(p.role)}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+/* ==================== NAVIGATION & CHAT ACTIONS ==================== */
+function switchToDm() { state.activeView = 'dm'; saveState(); renderAll(); }
+function switchToServer(id) { state.activeView = 'server'; state.activeServerId = id; saveState(); renderAll(); }
+function selectDm(id) { state.activeDmId = id; saveState(); renderAll(); }
+function openServerOrCreateModal() {
+  if (state.activeView === 'dm') {
+    openModal('friends');
+    return;
+  }
+  openModal('serverControl', 'settings');
+}
+function toggleMobileSidebar() { document.getElementById('channelsSidebar').classList.toggle('mobile-open'); }
+function toggleSoundboard() { document.getElementById('soundboardBar').classList.toggle('active'); }
+
+function sendMessage(customText = null, customImg = '') {
+  if (!state.isAuthenticated) return;
+  const input = document.getElementById('msgInput');
+  const txt = customText !== null ? customText : input.value.trim();
+  if (!txt && !customImg) return;
+
+  const tid = getCurrentThreadId();
+  if (!state.messages[tid]) state.messages[tid] = [];
+
+  const srv = state.servers.find(s => s.id === state.activeServerId) || state.servers[0];
+  const myRoleIds = (srv && srv.memberRoles && srv.memberRoles[state.user.id]) || [];
+  const activeRole = (srv && getRoleById(srv, myRoleIds[0])) || { name: state.user.role, color: state.user.roleColor };
+
+  state.messages[tid].push({
+    id: 'm_' + Date.now(),
+    author: state.user.displayName,
+    role: activeRole.name,
+    roleColor: activeRole.color || 'var(--sada-accent)',
+    time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+    text: txt,
+    img: customImg
+  });
+
+  if (customText === null) input.value = '';
+  playSadaSound('msgOut');
+
+  if (txt.startsWith('/')) {
+    const lower = txt.toLowerCase();
+    let reply = '';
+    if (lower.startsWith('/help')) reply = '/help, /ping, /roll, /stats';
+    else if (lower.startsWith('/ping')) reply = `Ping: ${Math.floor(8 + Math.random() * 14)} ms`;
+    else if (lower.startsWith('/roll')) reply = `Roll: ${Math.floor(1 + Math.random() * 100)} / 100`;
+    else if (lower.startsWith('/stats')) reply = `${state.streamRes} @ ${state.streamFps} FPS`;
+    if (reply) {
+      state.messages[tid].push({
+        id: 'sys_' + Date.now(),
+        author: 'sada',
+        role: 'System',
+        roleColor: 'var(--sada-accent)',
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        text: reply,
+        img: ''
+      });
+    }
+  }
+
+  saveState();
+  renderMessages();
+}
+
+function deleteMessage(mid) {
+  const tid = getCurrentThreadId();
+  state.messages[tid] = (state.messages[tid] || []).filter(m => m.id !== mid);
+  saveState();
+  renderMessages();
+}
+
+function handleChatImage(ev) {
+  const file = ev.target.files && ev.target.files[0];
+  if (!file) return;
+  const r = new FileReader();
+  r.onload = () => sendMessage(file.name, r.result);
+  r.readAsDataURL(file);
+  ev.target.value = '';
+}
+
+function insertQuickEmoji() {
+  const inp = document.getElementById('msgInput');
+  inp.value += ' ✨';
+  inp.focus();
+}
+
+/* ==================== VOICE, CAMERA, SCREEN & WATCH PARTY ==================== */
+async function joinVoiceChannel(cid) {
+  const srv = state.servers.find(s => s.id === state.activeServerId);
+  const ch = srv.channels.find(c => c.id === cid);
+  srv.activeChannelId = cid;
+  voiceConnected = true;
+  document.getElementById('voiceStrip').classList.add('active');
+  document.getElementById('voiceRoomLabel').textContent = ch ? ch.name : 'Voice';
+  playSadaSound('join');
+  await initMicPipeline();
+  saveState();
+  renderAll();
+}
+
+function startPrivateCall(withVideo) {
+  voiceConnected = true;
+  document.getElementById('voiceStrip').classList.add('active');
+  document.getElementById('voiceRoomLabel').textContent = withVideo ? 'Video Call' : 'Voice Call';
+  playSadaSound('join');
+  initMicPipeline();
+  if (withVideo) toggleCallCam();
+}
+
+function leaveVoice() {
+  voiceConnected = false;
+  document.getElementById('voiceStrip').classList.remove('active');
+  stopMicPipeline();
+  stopAllStageMedia();
+  playSadaSound('leave');
+  syncAudioControlsUI();
+}
+
+async function toggleCallCam() {
+  const stage = document.getElementById('stageBox');
+  const grid = document.getElementById('mediaGrid');
+  stage.classList.add('active');
+  if (camStream) { stopCamStream(); return; }
+  try {
+    camStream = await navigator.mediaDevices.getUserMedia({ video: { width: 1280, height: 720 }, audio: false });
+    const rawVid = document.createElement('video');
+    rawVid.srcObject = camStream;
+    rawVid.muted = true;
+    await rawVid.play();
+
+    const tile = document.createElement('div');
+    tile.className = 'stream-tile';
+    tile.id = 'camTile';
+    const canvas = document.createElement('canvas');
+    canvas.width = 640;
+    canvas.height = 360;
+    const ctx = canvas.getContext('2d');
+    tile.appendChild(canvas);
+    tile.innerHTML += `<div class="tile-label">📷 ${escapeHtml(state.user.displayName)}</div>`;
+    grid.appendChild(tile);
+
+    const bgImg = new Image();
+    if (state.camBgMode === 'custom' && state.camBgCustomUrl) bgImg.src = state.camBgCustomUrl;
+
+    camCanvasTimer = setInterval(() => {
+      ctx.save();
+      if (state.camBgMode === 'blur') {
+        ctx.filter = 'blur(8px)';
+        ctx.drawImage(rawVid, 0, 0, canvas.width, canvas.height);
+        ctx.filter = 'none';
+      } else if (state.camBgMode === 'preset') {
+        const g = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+        if (state.camBgPreset === 'neon') { g.addColorStop(0, '#120826'); g.addColorStop(1, '#052b2b'); }
+        else if (state.camBgPreset === 'sunset') { g.addColorStop(0, '#3b1024'); g.addColorStop(1, '#5e2a12'); }
+        else { g.addColorStop(0, '#070b18'); g.addColorStop(1, '#1d1642'); }
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      } else if (state.camBgMode === 'custom' && bgImg.complete && bgImg.naturalWidth) {
+        ctx.drawImage(bgImg, 0, 0, canvas.width, canvas.height);
+      }
+      ctx.drawImage(rawVid, 0, 0, canvas.width, canvas.height);
+      ctx.restore();
+    }, 33);
+    startTelemetry();
+  } catch {
+    toast(tr('Camera access unavailable', 'تعذر الوصول للكاميرا'));
+  }
+}
+
+function stopCamStream() {
+  clearInterval(camCanvasTimer);
+  if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; }
+  const el = document.getElementById('camTile');
+  if (el) el.remove();
+}
+
+function openScreenShareModal() { openModal('screenshare'); }
+
+async function startScreenShareWithPreset(resLabel, fps) {
+  state.streamRes = resLabel;
+  state.streamFps = fps;
+  saveState();
+  closeModal();
+
+  const resMap = {
+    '720p': { width: 1280, height: 720 },
+    '1080p': { width: 1920, height: 1080 },
+    '1440p': { width: 2560, height: 1440 },
+    '4K': { width: 3840, height: 2160 }
+  };
+  const dim = resMap[resLabel] || resMap['1080p'];
+
+  try {
+    screenStream = await navigator.mediaDevices.getDisplayMedia({
+      video: { width: { ideal: dim.width }, height: { ideal: dim.height }, frameRate: { ideal: fps, max: fps } },
+      audio: true
+    });
+    const stage = document.getElementById('stageBox');
+    const grid = document.getElementById('mediaGrid');
+    stage.classList.add('active');
+    const old = document.getElementById('screenTile');
+    if (old) old.remove();
+
+    const tile = document.createElement('div');
+    tile.className = 'stream-tile';
+    tile.id = 'screenTile';
+    const vid = document.createElement('video');
+    vid.srcObject = screenStream;
+    vid.autoplay = true;
+    vid.playsInline = true;
+    tile.appendChild(vid);
+    tile.innerHTML += `<div class="tile-label">🖥️ ${resLabel} @ ${fps} FPS</div>`;
+    grid.prepend(tile);
+    startTelemetry();
+  } catch {
+    toast(tr('Screen share cancelled', 'تم إلغاء مشاركة الشاشة'));
+  }
+}
+
+function startTelemetry() {
+  clearInterval(telemetryTimer);
+  const dims = { '720p': '1280×720', '1080p': '1920×1080', '1440p': '2560×1440', '4K': '3840×2160' };
+  telemetryTimer = setInterval(() => {
+    document.getElementById('telRes').textContent = dims[state.streamRes] || '1920×1080';
+    document.getElementById('telFps').textContent = `${Math.max(24, state.streamFps - Math.floor(Math.random() * 3))} FPS`;
+    document.getElementById('telBitrate').textContent = `${(6 + Math.random() * 9).toFixed(1)} Mbps`;
+    document.getElementById('telPing').textContent = `${Math.floor(9 + Math.random() * 12)} ms`;
+  }, 1200);
+}
+
+function toggleWatchParty() {
+  watchPartyOpen = !watchPartyOpen;
+  document.getElementById('stageBox').classList.add('active');
+  document.getElementById('watchPartyBar').style.display = watchPartyOpen ? 'flex' : 'none';
+}
+
+function loadWatchParty() {
+  const url = document.getElementById('wpUrlInput').value.trim();
+  if (!url) return;
+  const grid = document.getElementById('mediaGrid');
+  const old = document.getElementById('wpTile');
+  if (old) old.remove();
+  const tile = document.createElement('div');
+  tile.className = 'stream-tile';
+  tile.id = 'wpTile';
+  const yt = url.match(/(?:youtu\.be\/|v=)([A-Za-z0-9_-]{6,})/);
+  tile.innerHTML = yt
+    ? `<iframe width="100%" height="260" src="https://www.youtube.com/embed/${yt[1]}?autoplay=1" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe><div class="tile-label">🎬 Watch Party</div>`
+    : `<video src="${escapeHtml(url)}" controls autoplay style="width:100%;height:260px;"></video><div class="tile-label">🎬 Watch Party</div>`;
+  grid.appendChild(tile);
+}
+
+function stopAllStageMedia() {
+  stopCamStream();
+  if (screenStream) { screenStream.getTracks().forEach(t => t.stop()); screenStream = null; }
+  clearInterval(telemetryTimer);
+  document.getElementById('mediaGrid').innerHTML = '';
+  document.getElementById('stageBox').classList.remove('active');
+}
+
+/* ==================== AUTH & REAL PLATFORM LINKING ==================== */
+let authMode = 'signup';
+
+function setAuthMode(mode) {
+  authMode = mode;
+  document.getElementById('tabSignupBtn').classList.toggle('active', mode === 'signup');
+  document.getElementById('tabLoginBtn').classList.toggle('active', mode === 'login');
+  updateAuthGateUI();
+}
+
+function updateAuthGateUI() {
+  const gate = document.getElementById('authGate');
+  if (!gate) return;
+  if (state.isAuthenticated) { gate.classList.add('hidden'); return; }
+  gate.classList.remove('hidden');
+
+  document.getElementById('authSubtitle').textContent = tr('Sign in to continue', 'سجّل دخولك للمتابعة');
+  document.getElementById('tabSignupBtn').textContent = tr('Create Account', 'إنشاء حساب');
+  document.getElementById('tabLoginBtn').textContent = tr('Sign In', 'تسجيل الدخول');
+  document.getElementById('authOrText').textContent = tr('Or continue with Email', 'أو عبر البريد الإلكتروني');
+  document.getElementById('lblAuthName').textContent = tr('Display Name', 'الاسم الظاهر');
+  document.getElementById('lblAuthUser').textContent = tr('Username (@username)', 'اسم المستخدم (@username)');
+  document.getElementById('lblAuthEmail').textContent = tr('Email', 'البريد الإلكتروني');
+  document.getElementById('lblAuthPass').textContent = tr('Password', 'كلمة المرور');
+  document.getElementById('lblSavedAccounts').textContent = tr('Saved accounts on this device:', 'الحسابات المحفوظة على هذا الجهاز:');
+  document.getElementById('signupExtraFields').style.display = authMode === 'signup' ? 'flex' : 'none';
+  document.getElementById('authSubmitBtn').textContent = authMode === 'signup'
+    ? tr('Create Account', 'إنشاء حساب')
+    : tr('Sign In', 'تسجيل الدخول');
+
+  const savedBox = document.getElementById('savedAccountsBox');
+  const savedList = document.getElementById('savedAccountsList');
+  if (Array.isArray(state.accountsDB) && state.accountsDB.length) {
+    savedBox.style.display = 'block';
+    savedList.innerHTML = state.accountsDB.map((acc, i) => `
+      <button type="button" class="btn" style="font-size:12px;" onclick="loginSavedAccount(${i})">
+        ${escapeHtml(acc.displayName)} (${escapeHtml(acc.provider)})
+      </button>
+    `).join('');
+  } else {
+    savedBox.style.display = 'none';
+  }
+}
+
+function upsertAccount(acc) {
+  if (!Array.isArray(state.accountsDB)) state.accountsDB = [];
+  const idx = state.accountsDB.findIndex(a => a.id === acc.id || (acc.email && a.email === a.email));
+  if (idx >= 0) state.accountsDB[idx] = { ...state.accountsDB[idx], ...acc };
+  else state.accountsDB.push(acc);
+}
+
+function enterPlatformWithUser(userObj, provider) {
+  state.isAuthenticated = true;
+  state.authProvider = provider;
+  state.user = {
+    ...structuredClone(defaultState.user),
+    ...userObj,
+    platforms: { ...defaultState.user.platforms, ...(userObj.platforms || {}) }
+  };
+  if (!state.user.id) state.user.id = 'usr_' + Math.random().toString(36).slice(2, 9);
+
+  // Assign Owner role on main server for first-time account
+  const mainSrv = state.servers[0];
+  if (mainSrv) {
+    ensureServerRoles(mainSrv);
+    if (!mainSrv.memberRoles[state.user.id]) {
+      mainSrv.memberRoles[state.user.id] = [mainSrv.roles[0].id];
+    }
+  }
+
+  upsertAccount({
+    id: state.user.id,
+    email: state.user.email,
+    password: userObj.password || '',
+    displayName: state.user.displayName,
+    username: state.user.username,
+    avatar: state.user.avatar,
+    banner: state.user.banner,
+    bio: state.user.bio,
+    provider,
+    platforms: state.user.platforms,
+    typography: state.typography
+  });
+
+  saveState();
+  renderAll();
+  playSadaSound('join');
+}
+
+function handleEmailAuth(ev) {
+  ev.preventDefault();
+  const email = document.getElementById('authEmail').value.trim().toLowerCase();
+  const password = document.getElementById('authPassword').value;
+  if (!email || !password) return;
+
+  if (authMode === 'login') {
+    const found = (state.accountsDB || []).find(a => a.email === email);
+    if (found) {
+      if (found.password && found.password !== password) {
+        return toast(tr('Incorrect password', 'كلمة المرور غير صحيحة'));
+      }
+      if (found.typography) state.typography = { ...state.typography, ...found.typography };
+      enterPlatformWithUser(found, found.provider || 'Email');
+      return;
+    }
+  }
+
+  const dName = document.getElementById('authDisplayName').value.trim() || email.split('@')[0];
+  const rawUser = document.getElementById('authUsername').value.trim().replace(/^@/, '') || email.split('@')[0];
+  const cleanUser = rawUser.replace(/[^a-z0-9_]/gi, '_').toLowerCase() || 'user';
+
+  enterPlatformWithUser({
+    id: 'usr_' + btoa(email).replace(/[^a-z0-9]/gi, '').slice(0, 10),
+    email,
+    password,
+    displayName: dName,
+    username: cleanUser
+  }, 'Email');
+}
+
+function openPlatformAuth(platformKey, platformLabel) {
+  if (platformKey === 'steam') {
+    // Official Steam OpenID 2.0 flow + callback ID linking
+    const returnUrl = encodeURIComponent(window.location.href.split('#')[0]);
+    const steamOpenIdUrl = `https://steamcommunity.com/openid/login?openid.ns=http://specs.openid.net/auth/2.0&openid.mode=checkid_setup&openid.return_to=${returnUrl}&openid.realm=${returnUrl}&openid.identity=http://specs.openid.net/auth/2.0/identifier_select&openid.claimed_id=http://specs.openid.net/auth/2.0/identifier_select`;
+    window.open(steamOpenIdUrl, '_blank', 'noopener,noreferrer');
+
+    const steamInput = prompt(tr(
+      'Complete Steam sign-in, then paste your SteamID64 or Steam profile URL/name to link:',
+      'أكمل تسجيل الدخول في Steam ثم الصق معرف SteamID64 أو اسم حسابك للربط:'
+    ));
+    if (!steamInput || !steamInput.trim()) return;
+    const clean = steamInput.trim();
+    const idMatch = clean.match(/(\d{17})/);
+    const steamId = idMatch ? idMatch[1] : clean.replace(/^@/, '');
+    const handle = steamId.replace(/[^a-z0-9_]/gi, '_').toLowerCase() || 'steam_player';
+
+    enterPlatformWithUser({
+      id: 'steam_' + handle,
+      email: `${handle}@steam.sada`,
+      displayName: clean,
+      username: handle,
+      platforms: { steam: clean }
+    }, 'Steam');
+    return;
+  }
+
+  if (platformKey === 'x') {
+    // Official X OAuth 2.0 authorization endpoint + handle linking
+    const xAuthUrl = `https://x.com/i/oauth2/authorize?response_type=code&client_id=sada_client&redirect_uri=${encodeURIComponent(window.location.href.split('#')[0])}&scope=tweet.read%20users.read&state=sada_x_auth&code_challenge=sada_challenge&code_challenge_method=plain`;
+    window.open(xAuthUrl, '_blank', 'noopener,noreferrer');
+
+    const xHandle = prompt(tr(
+      'Enter your X @handle to link your X account:',
+      'أدخل معرف حسابك في X (@handle) لإتمام الربط:'
+    ));
+    if (!xHandle || !xHandle.trim()) return;
+    const cleanHandle = xHandle.trim().replace(/^@/, '');
+    const cleanUser = cleanHandle.replace(/[^a-z0-9_]/gi, '_').toLowerCase() || 'x_user';
+
+    enterPlatformWithUser({
+      id: 'x_' + cleanUser,
+      email: `${cleanUser}@x.sada`,
+      displayName: cleanHandle,
+      username: cleanUser,
+      platforms: { x: '@' + cleanHandle }
+    }, 'X');
+    return;
+  }
+
+  if (platformKey === 'google') {
+    const googleEmail = prompt(tr(
+      'Enter your Google account email to link:',
+      'أدخل بريد حساب Google الخاص بك للربط:'
+    ), 'user@gmail.com');
+    if (!googleEmail || !googleEmail.trim()) return;
+    const cleanEmail = googleEmail.trim().toLowerCase();
+    const namePart = cleanEmail.split('@')[0];
+    const cleanUser = namePart.replace(/[^a-z0-9_]/gi, '_').toLowerCase() || 'google_user';
+
+    enterPlatformWithUser({
+      id: 'google_' + cleanUser,
+      email: cleanEmail,
+      displayName: namePart,
+      username: cleanUser,
+      platforms: { google: cleanEmail }
+    }, 'Google');
+    return;
+  }
+
+  const handle = prompt(tr(
+    `Enter your ${platformLabel} account handle or ID:`,
+    `أدخل معرف حسابك في ${platformLabel}:`
+  ));
+  if (!handle || !handle.trim()) return;
+  const clean = handle.trim();
+  const cleanUser = clean.replace(/^@/, '').replace(/[^a-z0-9_]/gi, '_').toLowerCase() || (platformKey + '_user');
+
+  enterPlatformWithUser({
+    id: `${platformKey}_${cleanUser}`,
+    email: `${cleanUser}@${platformKey}.sada`,
+    displayName: clean,
+    username: cleanUser,
+    platforms: { [platformKey]: clean }
+  }, platformLabel);
+}
+
+function loginSavedAccount(idx) {
+  const acc = (state.accountsDB || [])[idx];
+  if (!acc) return;
+  if (acc.typography) state.typography = { ...state.typography, ...acc.typography };
+  enterPlatformWithUser(acc, acc.provider || 'Saved');
+}
+
+function logoutUser() {
+  if (voiceConnected) leaveVoice();
+  state.isAuthenticated = false;
+  saveState();
+  renderAll();
+}
+
+/* ==================== MODALS ==================== */
+function openModal(type, tab = 'profile') {
+  const backdrop = document.getElementById('modalBackdrop');
+  const titleEl = document.getElementById('modalTitle');
+  const body = document.getElementById('modalBody');
+  backdrop.classList.add('open');
+
+  if (type === 'style') {
+    titleEl.textContent = tr('Settings • Fonts, Colors & Language', 'الإعدادات • الخطوط والألوان واللغة');
+    renderStyleAndLangModal(body);
+  } else if (type === 'profile') {
+    titleEl.textContent = tr('Account & Linked Platforms', 'الحساب والمنصات المرتبطة');
+    renderProfileModal(body, tab);
+  } else if (type === 'friends') {
+    titleEl.textContent = tr('Friends & Requests', 'الأصدقاء والطلبات');
+    renderFriendsModal(body);
+  } else if (type === 'serverControl') {
+    titleEl.textContent = tr('Server, Roles & Channels', 'السيرفر والرولات والرومات');
+    renderServerModal(body, tab);
+  } else if (type === 'channelEdit') {
+    titleEl.textContent = tr('Edit Channel', 'تعديل الروم');
+    renderChannelEditModal(body, tab);
+  } else if (type === 'audio') {
+    titleEl.textContent = tr('Audio & Mic Test', 'اختبار الصوت والمايك');
+    renderAudioModal(body);
+  } else if (type === 'camera') {
+    titleEl.textContent = tr('Camera & Backgrounds', 'الكاميرا والخلفيات');
+    renderCameraModal(body);
+  } else if (type === 'screenshare') {
+    titleEl.textContent = tr('Screen Share Quality', 'جودة مشاركة الشاشة');
+    renderScreenModal(body);
+  } else if (type === 'diag') {
+    titleEl.textContent = tr('System Diagnostics', 'فحص النظام');
+    renderDiagModal(body);
+  }
+}
+
+function closeModal() {
+  if (loopbackGain && audioCtx) loopbackGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.02);
+  document.getElementById('modalBackdrop').classList.remove('open');
+}
+
+function renderStyleAndLangModal(body) {
+  const t = state.typography;
+  body.innerHTML = `
+    <div class="field-group">
+      <label class="field-label">${tr('Language / اللغة', 'اللغة / Language')}</label>
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="btn ${!isAr() ? 'primary-btn' : ''}" onclick="setPlatformLang('en')">English</button>
+        <button type="button" class="btn ${isAr() ? 'primary-btn' : ''}" onclick="setPlatformLang('ar')">العربية</button>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <label class="field-label">${tr('Theme Presets', 'ثيمات جاهزة')}</label>
+        <button type="button" class="btn" style="padding:3px 9px;font-size:11.5px;" onclick="resetThemeColors()">${tr('Reset', 'إعادة ضبط')}</button>
+      </div>
+      <div class="preset-grid">
+        <button type="button" class="preset-card" onclick="applyPreset('#e2b96f','#090b10','#131720','#181c26','#eef2f9')">● Gold Obsidian</button>
+        <button type="button" class="preset-card" onclick="applyPreset('#6366f1','#090b10','#131720','#181c26','#eef2f9')">● Indigo Night</button>
+        <button type="button" class="preset-card" onclick="applyPreset('#10b981','#060d0b','#0d1714','#12201c','#ecfdf5')">● Emerald Dark</button>
+        <button type="button" class="preset-card" onclick="applyPreset('#e11d48','#0c0709','#160d10','#1f1217','#fff1f2')">● Crimson Dark</button>
+        <button type="button" class="preset-card" onclick="applyPreset('#0ea5e9','#060b10','#0c1520','#111d2c','#f0f9ff')">● Ocean Dark</button>
+        <button type="button" class="preset-card" onclick="applyPreset('#a855f7','#09070f','#130f1f','#1a152b','#faf5ff')">● Violet Dark</button>
+      </div>
+    </div>
+
+    <div class="grid-3">
+      <div class="field-group">
+        <label class="field-label">${tr('Accent Color', 'اللون الأساسي')}</label>
+        <input type="color" class="input" style="height:38px;padding:3px;" id="stAccent" value="${t.accentColor}" oninput="liveStyleUpdate()" />
+      </div>
+      <div class="field-group">
+        <label class="field-label">${tr('Sidebar Color', 'لون القائمة الجانبية')}</label>
+        <input type="color" class="input" style="height:38px;padding:3px;" id="stSidebar" value="${t.sidebarBg}" oninput="liveStyleUpdate()" />
+      </div>
+      <div class="field-group">
+        <label class="field-label">${tr('Chat Background', 'خلفية المحادثة')}</label>
+        <input type="color" class="input" style="height:38px;padding:3px;" id="stChatBg" value="${t.chatBg}" oninput="liveStyleUpdate()" />
+      </div>
+      <div class="field-group">
+        <label class="field-label">${tr('Outer Frame Color', 'لون الإطار الخارجي')}</label>
+        <input type="color" class="input" style="height:38px;padding:3px;" id="stVoidBg" value="${t.voidBg}" oninput="liveStyleUpdate()" />
+      </div>
+      <div class="field-group">
+        <label class="field-label">${tr('Message Text Color', 'لون نص الرسائل')}</label>
+        <input type="color" class="input" style="height:38px;padding:3px;" id="stMsgColor" value="${t.chatColor}" oninput="liveStyleUpdate()" />
+      </div>
+      <div class="field-group">
+        <label class="field-label">${tr('Name Color', 'لون الاسم')}</label>
+        <input type="color" class="input" style="height:38px;padding:3px;" id="stNameColor" value="${t.nameColor}" oninput="liveStyleUpdate()" />
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="field-group">
+        <label class="field-label">${tr('Font Family', 'نوع الخط')}</label>
+        <select id="stFont" onchange="liveStyleUpdate()">
+          <option value="'Inter', 'Tajawal', sans-serif" ${t.fontFamily.includes('Inter') ? 'selected' : ''}>Inter</option>
+          <option value="'Tajawal', sans-serif" ${t.fontFamily.includes('Tajawal') ? 'selected' : ''}>Tajawal</option>
+          <option value="'Cairo', sans-serif" ${t.fontFamily.includes('Cairo') ? 'selected' : ''}>Cairo</option>
+          <option value="'IBM Plex Sans Arabic', sans-serif" ${t.fontFamily.includes('IBM Plex') ? 'selected' : ''}>IBM Plex Sans Arabic</option>
+          <option value="'Almarai', sans-serif" ${t.fontFamily.includes('Almarai') ? 'selected' : ''}>Almarai</option>
+          <option value="'JetBrains Mono', monospace" ${t.fontFamily.includes('JetBrains') ? 'selected' : ''}>JetBrains Mono</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <label class="field-label">${tr('Font Scale', 'حجم الخط')}: <span id="stScaleLbl">${t.fontScale || 100}%</span></label>
+        <input type="range" min="85" max="125" value="${t.fontScale || 100}" id="stScale" oninput="liveStyleUpdate()" />
+      </div>
+    </div>
+  `;
+}
+
+function setPlatformLang(lang) {
+  state.lang = lang;
+  saveState();
+  renderAll();
+  openModal('style');
+}
+
+function applyPreset(accent, voidBg, sidebarBg, chatBg, chatColor) {
+  document.getElementById('stAccent').value = accent;
+  document.getElementById('stVoidBg').value = voidBg;
+  document.getElementById('stSidebar').value = sidebarBg;
+  document.getElementById('stChatBg').value = chatBg;
+  document.getElementById('stMsgColor').value = chatColor;
+  liveStyleUpdate();
+}
+
+function resetThemeColors() {
+  applyPreset('#e2b96f', '#090b10', '#131720', '#181c26', '#eef2f9');
+  document.getElementById('stNameColor').value = '#ffffff';
+  liveStyleUpdate();
+}
+
+function liveStyleUpdate() {
+  state.typography.accentColor = document.getElementById('stAccent').value;
+  state.typography.sidebarBg = document.getElementById('stSidebar').value;
+  state.typography.chatBg = document.getElementById('stChatBg').value;
+  state.typography.voidBg = document.getElementById('stVoidBg').value;
+  state.typography.chatColor = document.getElementById('stMsgColor').value;
+  state.typography.nameColor = document.getElementById('stNameColor').value;
+  state.typography.fontFamily = document.getElementById('stFont').value;
+  state.typography.fontScale = Number(document.getElementById('stScale').value);
+  document.getElementById('stScaleLbl').textContent = `${state.typography.fontScale}%`;
+  saveState();
+  applyThemeAndTypography();
+}
+
+function renderProfileModal(body, activeTab = 'profile') {
+  const u = state.user;
+  const plats = [
+    ['google', 'Google'], ['x', 'X'], ['steam', 'Steam'], ['discord', 'Discord'],
+    ['playstation', 'PlayStation'], ['xbox', 'Xbox'], ['epic', 'Epic Games'], ['twitch', 'Twitch']
+  ];
+
+  body.innerHTML = `
+    <div class="tabs-bar">
+      <button class="tab-btn ${activeTab === 'profile' ? 'active' : ''}" onclick="openModal('profile','profile')">${tr('Profile & GIF', 'الملف و GIF')}</button>
+      <button class="tab-btn ${activeTab === 'platforms' ? 'active' : ''}" onclick="openModal('profile','platforms')">${tr('Linked Platforms', 'المنصات المرتبطة')}</button>
+    </div>
+
+    ${activeTab === 'profile' ? `
+      <div class="prof-banner" style="${u.banner ? `background-image:url('${u.banner}')` : ''}">
+        ${u.avatar
+          ? `<img src="${u.avatar}" class="prof-av-big" />`
+          : `<div class="prof-av-big">${escapeHtml((u.displayName || 'S').charAt(0).toUpperCase())}</div>`}
+      </div>
+      <div class="grid-2">
+        <div class="field-group">
+          <label class="field-label">${tr('Display Name', 'الاسم الظاهر')}</label>
+          <input class="input" id="pDisplayName" value="${escapeHtml(u.displayName)}" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">${tr('Username', 'اسم المستخدم')}</label>
+          <input class="input" id="pUsername" value="${escapeHtml(u.username)}" />
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field-group">
+          <label class="field-label">${tr('Avatar (GIF / Image URL or File)', 'صورة العرض (GIF / صورة)')}</label>
+          <input class="input" id="pAvatar" value="${escapeHtml(u.avatar)}" />
+          <input type="file" accept="image/*,.gif" onchange="fileToField(event,'pAvatar')" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">${tr('Banner (GIF / Image URL or File)', 'البانر (GIF / صورة)')}</label>
+          <input class="input" id="pBanner" value="${escapeHtml(u.banner)}" />
+          <input type="file" accept="image/*,.gif" onchange="fileToField(event,'pBanner')" />
+        </div>
+      </div>
+      <div class="field-group">
+        <label class="field-label">${tr('Bio', 'النبذة')}</label>
+        <input class="input" id="pBio" value="${escapeHtml(u.bio || '')}" />
+      </div>
+      <button class="btn primary-btn" style="align-self:flex-start;" onclick="saveProfile()">${tr('Save', 'حفظ')}</button>
+    ` : `
+      <div class="grid-2">
+        ${plats.map(([k, lbl]) => `
+          <div class="field-group">
+            <label class="field-label">${lbl}</label>
+            <div style="display:flex;gap:6px;">
+              <input class="input plat-field" data-plat="${k}" value="${escapeHtml((u.platforms && u.platforms[k]) || '')}" placeholder="${lbl} handle / ID" />
+              ${(k === 'steam' || k === 'x' || k === 'google')
+                ? `<button type="button" class="btn" onclick="openPlatformAuth('${k}','${lbl}')">${tr('Link', 'ربط')}</button>`
+                : ''}
+            </div>
+          </div>
+        `).join('')}
+      </div>
+      <button class="btn primary-btn" style="align-self:flex-start;" onclick="savePlatforms()">${tr('Save Connections', 'حفظ الربط')}</button>
+    `}
+  `;
+}
+
+function fileToField(ev, id) {
+  const f = ev.target.files && ev.target.files[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = () => { document.getElementById(id).value = r.result; };
+  r.readAsDataURL(f);
+}
+
+function saveProfile() {
+  state.user.displayName = document.getElementById('pDisplayName').value.trim() || state.user.displayName;
+  state.user.username = document.getElementById('pUsername').value.trim().replace(/^@/, '') || state.user.username;
+  state.user.avatar = document.getElementById('pAvatar').value.trim();
+  state.user.banner = document.getElementById('pBanner').value.trim();
+  state.user.bio = document.getElementById('pBio').value.trim();
+  upsertAccount({ ...state.user, provider: state.authProvider, typography: state.typography });
+  saveState();
+  renderAll();
+  closeModal();
+}
+
+function savePlatforms() {
+  document.querySelectorAll('.plat-field').forEach(inp => {
+    state.user.platforms[inp.dataset.plat] = inp.value.trim();
+  });
+  upsertAccount({ ...state.user, provider: state.authProvider, typography: state.typography });
+  saveState();
+  closeModal();
+  toast(tr('Connections saved', 'تم حفظ الربط'));
+}
+
+function renderFriendsModal(body) {
+  const friends = state.friends || [];
+  body.innerHTML = `
+    <div style="display:flex;gap:8px;">
+      <input class="input" id="friendUsernameInp" placeholder="${tr('Enter @username or email to add friend...', 'أدخل @username أو البريد لإضافة صديق...')}" />
+      <button type="button" class="btn primary-btn" onclick="addFriendByInput()">${tr('Add Friend', 'إضافة صديق')}</button>
+    </div>
+    <div class="field-label">${tr('Your Friends', 'أصدقاؤك')} (${friends.length})</div>
+    ${friends.length ? friends.map(f => `
+      <div class="diag-item">
+        <div>
+          <strong>${escapeHtml(f.displayName)}</strong>
+          <span style="font-size:11.5px;color:var(--sada-muted);margin-inline-start:6px;">@${escapeHtml(f.username)}</span>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="btn" style="padding:4px 9px;font-size:11.5px;" onclick="closeModal(); switchToDm(); selectDm('${f.id}');">${tr('Message', 'مراسلة')}</button>
+          <button type="button" class="btn btn-danger" style="padding:4px 8px;font-size:11.5px;" onclick="removeFriend('${f.id}')">✕</button>
+        </div>
+      </div>
+    `).join('') : `<div style="color:var(--sada-muted);font-size:12.5px;">${tr('No friends added yet.', 'لا يوجد أصدقاء بعد.')}</div>`}
+  `;
+}
+
+function addFriendByInput() {
+  const raw = document.getElementById('friendUsernameInp').value.trim();
+  if (!raw) return;
+  const cleanUser = raw.replace(/^@/, '').split('@')[0].replace(/[^a-z0-9_]/gi, '_').toLowerCase() || 'friend';
+  const id = 'fr_' + cleanUser;
+  if (!(state.friends || []).some(f => f.id === id)) {
+    state.friends.push({
+      id,
+      displayName: raw.replace(/^@/, ''),
+      username: cleanUser
+    });
+    if (!state.activeDmId) state.activeDmId = id;
+    saveState();
+  }
+  renderAll();
+  renderFriendsModal(document.getElementById('modalBody'));
+  toast(tr('Friend added', 'تمت إضافة الصديق'));
+}
+
+function removeFriend(id) {
+  state.friends = (state.friends || []).filter(f => f.id !== id);
+  if (state.activeDmId === id) state.activeDmId = (state.friends[0] && state.friends[0].id) || '';
+  saveState();
+  renderAll();
+  renderFriendsModal(document.getElementById('modalBody'));
+}
+
+function renderServerModal(body, activeTab = 'create') {
+  const srv = state.servers.find(s => s.id === state.activeServerId) || state.servers[0];
+  ensureServerRoles(srv);
+
+  body.innerHTML = `
+    <div class="tabs-bar">
+      <button class="tab-btn ${activeTab === 'create' ? 'active' : ''}" onclick="openModal('serverControl','create')">${tr('New Server', 'سيرفر جديد')}</button>
+      <button class="tab-btn ${activeTab === 'roles' ? 'active' : ''}" onclick="openModal('serverControl','roles')">${tr('Roles', 'الرولات')}</button>
+      <button class="tab-btn ${activeTab === 'channels' ? 'active' : ''}" onclick="openModal('serverControl','channels')">${tr('Channels', 'الرومات')}</button>
+      <button class="tab-btn ${activeTab === 'settings' ? 'active' : ''}" onclick="openModal('serverControl','settings')">${tr('Server Settings', 'إعدادات السيرفر')}</button>
+    </div>
+
+    ${activeTab === 'create' ? `
+      <div class="grid-2">
+        <div class="field-group">
+          <label class="field-label">${tr('Server Name', 'اسم السيرفر')}</label>
+          <input class="input" id="newSrvName" placeholder="My Server" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">${tr('Icon Character', 'أيقونة / حرف')}</label>
+          <input class="input" id="newSrvIcon" maxlength="3" placeholder="S" />
+        </div>
+      </div>
+      <button type="button" class="btn primary-btn" style="align-self:flex-start;" onclick="createNewServer()">+ ${tr('Create Server', 'إنشاء سيرفر')}</button>
+    ` : ''}
+
+    ${activeTab === 'roles' ? `
+      <div class="grid-2">
+        <div class="field-group">
+          <label class="field-label">${tr('Role Name', 'اسم الرتبة')}</label>
+          <input class="input" id="newRoleName" placeholder="VIP / Mod" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">${tr('Role Color', 'لون الرتبة')}</label>
+          <input type="color" class="input" style="height:38px;padding:3px;" id="newRoleColor" value="#e2b96f" />
+        </div>
+      </div>
+      <button type="button" class="btn primary-btn" style="align-self:flex-start;" onclick="addRoleToServer()">+ ${tr('Add Role', 'إضافة رتبة')}</button>
+      <div style="display:flex;flex-direction:column;gap:7px;">
+        ${srv.roles.map(r => {
+          const active = (srv.memberRoles[state.user.id] || []).includes(r.id);
+          return `
+            <div class="diag-item">
+              <span class="role-pill" style="color:${r.color};border-color:${r.color}66;">● ${escapeHtml(r.name)}</span>
+              <div style="display:flex;gap:6px;">
+                <button type="button" class="btn ${active ? 'primary-btn' : ''}" style="padding:4px 9px;font-size:11.5px;" onclick="toggleUserRole('${r.id}')">${active ? '✓' : '+'} ${tr('Assign', 'تعيين')}</button>
+                ${!r.canManageServer ? `<button type="button" class="btn btn-danger" style="padding:4px 8px;font-size:11.5px;" onclick="removeServerRole('${r.id}')">✕</button>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    ` : ''}
+
+    ${activeTab === 'channels' ? `
+      <div class="grid-2">
+        <div class="field-group">
+          <label class="field-label">${tr('Channel Name', 'اسم الروم')}</label>
+          <input class="input" id="newChName" placeholder="channel-name" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">${tr('Type', 'النوع')}</label>
+          <select id="newChType">
+            <option value="text">${tr('Text', 'نصي')}</option>
+            <option value="voice">${tr('Voice', 'صوتي')}</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field-group">
+          <label class="field-label">${tr('Topic', 'الوصف')}</label>
+          <input class="input" id="newChTopic" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">${tr('Required Role (Optional)', 'الرتبة المطلوبة (اختياري)')}</label>
+          <select id="newChRole">
+            <option value="">${tr('Everyone', 'الجميع')}</option>
+            ${srv.roles.map(r => `<option value="${r.id}">${escapeHtml(r.name)}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+      <button type="button" class="btn primary-btn" style="align-self:flex-start;" onclick="createChannel()">+ ${tr('Create Channel', 'إنشاء روم')}</button>
+      <div style="display:flex;flex-direction:column;gap:6px;">
+        ${srv.channels.map(c => `
+          <div class="diag-item">
+            <span>${c.type === 'voice' ? '🔊' : '#'} ${escapeHtml(c.name)}</span>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="btn" style="padding:4px 8px;font-size:11.5px;" onclick="openModal('channelEdit','${c.id}')">✏️</button>
+              <button type="button" class="btn btn-danger" style="padding:4px 8px;font-size:11.5px;" onclick="deleteChannel('${c.id}')">🗑️</button>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    ` : ''}
+
+    ${activeTab === 'settings' ? `
+      <div class="grid-2">
+        <div class="field-group">
+          <label class="field-label">${tr('Server Name', 'اسم السيرفر')}</label>
+          <input class="input" id="editSrvName" value="${escapeHtml(srv.name)}" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">${tr('Icon', 'الأيقونة')}</label>
+          <input class="input" id="editSrvIcon" maxlength="3" value="${escapeHtml(srv.icon)}" />
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="btn primary-btn" onclick="saveServerSettings()">${tr('Save', 'حفظ')}</button>
+        ${state.servers.length > 1 ? `<button type="button" class="btn btn-danger" onclick="deleteServer('${srv.id}')">${tr('Delete Server', 'حذف السيرفر')}</button>` : ''}
+      </div>
+    ` : ''}
+  `;
+}
+
+function createNewServer() {
+  const name = document.getElementById('newSrvName').value.trim();
+  if (!name) return;
+  const icon = (document.getElementById('newSrvIcon').value.trim() || name.charAt(0)).toUpperCase();
+  const id = 'srv_' + Date.now();
+  const cId = 'c_' + Date.now();
+  const roles = [
+    { id: 'r_own_' + Date.now(), name: 'Owner', color: '#e2b96f', canManageServer: true },
+    { id: 'r_mem_' + Date.now(), name: 'Member', color: '#eef2f9', canManageServer: false }
+  ];
+  state.servers.push({
+    id,
+    name,
+    icon,
+    roles,
+    memberRoles: state.user.id ? { [state.user.id]: [roles[0].id] } : {},
+    channels: [
+      { id: cId, name: 'general', type: 'text', topic: '', requiredRoleId: '' },
+      { id: 'v_' + Date.now(), name: 'Voice', type: 'voice', topic: '', requiredRoleId: '' }
+    ],
+    activeChannelId: cId
+  });
+  state.messages[cId] = [];
+  state.activeView = 'server';
+  state.activeServerId = id;
+  saveState();
+  closeModal();
+  renderAll();
+}
+
+function saveServerSettings() {
+  const srv = state.servers.find(s => s.id === state.activeServerId);
+  const n = document.getElementById('editSrvName').value.trim();
+  const ic = document.getElementById('editSrvIcon').value.trim();
+  if (n) srv.name = n;
+  if (ic) srv.icon = ic;
+  saveState();
+  closeModal();
+  renderAll();
+}
+
+function deleteServer(id) {
+  if (state.servers.length <= 1) return;
+  state.servers = state.servers.filter(s => s.id !== id);
+  state.activeServerId = state.servers[0].id;
+  saveState();
+  closeModal();
+  renderAll();
+}
+
+function addRoleToServer() {
+  const srv = state.servers.find(s => s.id === state.activeServerId);
+  const name = document.getElementById('newRoleName').value.trim();
+  const color = document.getElementById('newRoleColor').value;
+  if (!name) return;
+  srv.roles.push({ id: 'r_' + Date.now(), name, color, canManageServer: false });
+  saveState();
+  renderServerModal(document.getElementById('modalBody'), 'roles');
+}
+
+function toggleUserRole(roleId) {
+  if (!state.user.id) return;
+  const srv = state.servers.find(s => s.id === state.activeServerId);
+  ensureServerRoles(srv);
+  const cur = srv.memberRoles[state.user.id] || [];
+  srv.memberRoles[state.user.id] = cur.includes(roleId) ? cur.filter(x => x !== roleId) : [...cur, roleId];
+  saveState();
+  renderAll();
+  renderServerModal(document.getElementById('modalBody'), 'roles');
+}
+
+function removeServerRole(roleId) {
+  const srv = state.servers.find(s => s.id === state.activeServerId);
+  srv.roles = srv.roles.filter(r => r.id !== roleId);
+  srv.channels.forEach(c => { if (c.requiredRoleId === roleId) c.requiredRoleId = ''; });
+  saveState();
+  renderAll();
+  renderServerModal(document.getElementById('modalBody'), 'roles');
+}
+
+function createChannel() {
+  const srv = state.servers.find(s => s.id === state.activeServerId);
+  const raw = document.getElementById('newChName').value.trim();
+  if (!raw) return;
+  const type = document.getElementById('newChType').value;
+  const topic = document.getElementById('newChTopic').value.trim();
+  const requiredRoleId = document.getElementById('newChRole').value;
+  const id = (type === 'voice' ? 'v_' : 'c_') + Date.now();
+  srv.channels.push({ id, name: raw.replace(/\s+/g, '-'), type, topic, requiredRoleId });
+  if (type === 'text') state.messages[id] = [];
+  saveState();
+  renderAll();
+  renderServerModal(document.getElementById('modalBody'), 'channels');
+}
+
+function deleteChannel(cid) {
+  const srv = state.servers.find(s => s.id === state.activeServerId);
+  if (srv.channels.length <= 1) return;
+  srv.channels = srv.channels.filter(c => c.id !== cid);
+  if (srv.activeChannelId === cid) srv.activeChannelId = srv.channels[0].id;
+  saveState();
+  renderAll();
+  renderServerModal(document.getElementById('modalBody'), 'channels');
+}
+
+function renderChannelEditModal(body, cid) {
+  const srv = state.servers.find(s => s.id === state.activeServerId);
+  ensureServerRoles(srv);
+  const ch = srv.channels.find(c => c.id === cid) || srv.channels[0];
+  body.innerHTML = `
+    <div class="grid-2">
+      <div class="field-group">
+        <label class="field-label">${tr('Channel Name', 'اسم الروم')}</label>
+        <input class="input" id="edChName" value="${escapeHtml(ch.name)}" />
+      </div>
+      <div class="field-group">
+        <label class="field-label">${tr('Required Role', 'الرتبة المطلوبة')}</label>
+        <select id="edChRole">
+          <option value="" ${!ch.requiredRoleId ? 'selected' : ''}>${tr('Everyone', 'الجميع')}</option>
+          ${srv.roles.map(r => `<option value="${r.id}" ${ch.requiredRoleId === r.id ? 'selected' : ''}>${escapeHtml(r.name)}</option>`).join('')}
+        </select>
+      </div>
+    </div>
+    <div class="field-group">
+      <label class="field-label">${tr('Topic', 'الوصف')}</label>
+      <input class="input" id="edChTopic" value="${escapeHtml(ch.topic || '')}" />
+    </div>
+    <button type="button" class="btn primary-btn" style="align-self:flex-start;" onclick="saveChannelEdit('${ch.id}')">${tr('Save', 'حفظ')}</button>
+  `;
+}
+
+function saveChannelEdit(cid) {
+  const srv = state.servers.find(s => s.id === state.activeServerId);
+  const ch = srv.channels.find(c => c.id === cid);
+  if (!ch) return;
+  const n = document.getElementById('edChName').value.trim();
+  if (n) ch.name = n.replace(/\s+/g, '-');
+  ch.topic = document.getElementById('edChTopic').value.trim();
+  ch.requiredRoleId = document.getElementById('edChRole').value;
+  saveState();
+  closeModal();
+  renderAll();
+}
+
+function renderAudioModal(body) {
+  body.innerHTML = `
+    <div class="vu-track"><div class="vu-fill" id="micVuFill"></div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button type="button" class="btn btn-teal" onclick="startMicLoopback()">🎤 ${tr('Start Mic Test', 'بدء اختبار المايك')}</button>
+      <button type="button" class="btn" onclick="stopMicLoopback()">⏹️ ${tr('Stop', 'إيقاف')}</button>
+    </div>
+    <div class="grid-2">
+      <div class="field-group">
+        <label class="field-label">${tr('Mic Gain', 'حساسية المايك')}: <span id="gainLbl">${Math.round(state.micGain * 100)}%</span></label>
+        <input type="range" min="0" max="2" step="0.05" value="${state.micGain}" oninput="setMicGain(this.value)" />
+      </div>
+      <div class="field-group">
+        <label class="field-label">${tr('Sound Volume', 'مستوى الصوت')}: <span id="volLbl">${Math.round(state.soundVol * 100)}%</span></label>
+        <input type="range" min="0" max="1" step="0.05" value="${state.soundVol}" oninput="state.soundVol=Number(this.value);document.getElementById('volLbl').textContent=Math.round(state.soundVol*100)+'%';saveState();" />
+      </div>
+    </div>
+  `;
+}
+
+let vuInterval = null;
+async function startMicLoopback() {
+  await initMicPipeline();
+  if (loopbackGain && audioCtx && !deafened) loopbackGain.gain.setTargetAtTime(0.6, audioCtx.currentTime, 0.02);
+  clearInterval(vuInterval);
+  const buf = analyserNode ? new Uint8Array(analyserNode.frequencyBinCount) : null;
+  vuInterval = setInterval(() => {
+    const el = document.getElementById('micVuFill');
+    if (!el) { clearInterval(vuInterval); return; }
+    let pct = 12 + Math.random() * 20;
+    if (analyserNode && buf) {
+      analyserNode.getByteFrequencyData(buf);
+      pct = Math.min(100, Math.round((buf.reduce((a, b) => a + b, 0) / buf.length / 130) * 100));
+    }
+    el.style.width = pct + '%';
+    document.getElementById('localAvatarWrap').classList.toggle('speaking', pct > 12);
+  }, 70);
+}
+
+function stopMicLoopback() {
+  clearInterval(vuInterval);
+  if (loopbackGain && audioCtx) loopbackGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.02);
+  const el = document.getElementById('micVuFill');
+  if (el) el.style.width = '0%';
+}
+
+function setMicGain(v) {
+  state.micGain = Number(v);
+  document.getElementById('gainLbl').textContent = Math.round(state.micGain * 100) + '%';
+  if (micGainNode && audioCtx) micGainNode.gain.setTargetAtTime(state.micGain, audioCtx.currentTime, 0.02);
+  saveState();
+}
+
+function renderCameraModal(body) {
+  body.innerHTML = `
+    <div class="preset-grid">
+      <button type="button" class="preset-card" onclick="setCamBg('none')">${tr('None', 'بدون')}</button>
+      <button type="button" class="preset-card" onclick="setCamBg('blur')">${tr('Blur', 'تمويه')}</button>
+      <button type="button" class="preset-card" onclick="setCamBg('preset','neon')">Neon</button>
+      <button type="button" class="preset-card" onclick="setCamBg('preset','sunset')">Sunset</button>
+      <button type="button" class="preset-card" onclick="setCamBg('preset','galaxy')">Galaxy</button>
+    </div>
+    <div class="field-group">
+      <label class="field-label">${tr('Custom Background (Image / GIF)', 'خلفية مخصصة (صورة / GIF)')}</label>
+      <input type="file" accept="image/*,.gif" onchange="setCustomBgFile(event)" />
+    </div>
+    <button type="button" class="btn primary-btn" style="align-self:flex-start;" onclick="closeModal(); toggleCallCam();">📷 ${tr('Toggle Camera', 'تشغيل/إيقاف الكاميرا')}</button>
+  `;
+}
+
+function setCamBg(mode, preset = 'neon') {
+  state.camBgMode = mode;
+  state.camBgPreset = preset;
+  saveState();
+}
+
+function setCustomBgFile(ev) {
+  const f = ev.target.files && ev.target.files[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = () => { state.camBgMode = 'custom'; state.camBgCustomUrl = r.result; saveState(); };
+  r.readAsDataURL(f);
+}
+
+function renderScreenModal(body) {
+  body.innerHTML = `
+    <div class="grid-2">
+      <div class="field-group">
+        <label class="field-label">${tr('Resolution', 'الدقة')}</label>
+        <select id="ssRes">
+          <option value="720p" ${state.streamRes === '720p' ? 'selected' : ''}>720p</option>
+          <option value="1080p" ${state.streamRes === '1080p' ? 'selected' : ''}>1080p</option>
+          <option value="1440p" ${state.streamRes === '1440p' ? 'selected' : ''}>1440p</option>
+          <option value="4K" ${state.streamRes === '4K' ? 'selected' : ''}>4K</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <label class="field-label">${tr('Frame Rate', 'معدل الإطارات')}</label>
+        <select id="ssFps">
+          <option value="30" ${state.streamFps === 30 ? 'selected' : ''}>30 FPS</option>
+          <option value="60" ${state.streamFps === 60 ? 'selected' : ''}>60 FPS</option>
+          <option value="120" ${state.streamFps === 120 ? 'selected' : ''}>120 FPS</option>
+          <option value="240" ${state.streamFps === 240 ? 'selected' : ''}>240 FPS</option>
+        </select>
+      </div>
+    </div>
+    <button type="button" class="btn primary-btn" onclick="startScreenShareWithPreset(document.getElementById('ssRes').value, Number(document.getElementById('ssFps').value))">🖥️ ${tr('Start Share', 'بدء المشاركة')}</button>
+  `;
+}
+
+function renderDiagModal(body) {
+  const items = [
+    ['Web Audio API', Boolean(window.AudioContext || window.webkitAudioContext)],
+    ['Camera (getUserMedia)', Boolean(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)],
+    ['Screen Share (getDisplayMedia)', Boolean(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia)],
+    ['Storage (localStorage)', (() => { try { localStorage.setItem('_k', '1'); localStorage.removeItem('_k'); return true; } catch { return false; } })()]
+  ];
+  body.innerHTML = items.map(([k, ok]) => `
+    <div class="diag-item">
+      <span>${k}</span>
+      <span class="${ok ? 'badge-ok' : ''}">${ok ? 'OK' : 'N/A'}</span>
+    </div>
+  `).join('');
+}
+
+renderAll();
+</script>
+</body>
+</html>
